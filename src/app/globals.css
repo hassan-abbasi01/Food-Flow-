@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+/* FoodFlow AI design tokens. Change a colour here and it changes everywhere. */
+@theme {
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-figtree), sans-serif;
+
+  --color-brand-50: #fff1f1;
+  --color-brand-100: #ffe0e1;
+  --color-brand-200: #fdbfc1;
+  --color-brand-500: #e8242c;
+  --color-brand-600: #cf1019;
+  --color-brand-700: #ab0b13;
+
+  --color-ink: #1d1a1b;
+  --color-ink-soft: #5f595b;
+  --color-char: #171415;
+  --color-char-soft: #262122;
+  --color-line: #e9e5e5;
+  --color-paper: #f8f6f6;
+
+  --color-good: #15803d;
+  --color-good-soft: #e3f5e8;
+  --color-warn: #a14a05;
+  --color-warn-soft: #fff0d9;
+
+  --shadow-card: 0 1px 2px rgb(29 26 27 / 0.05), 0 6px 20px -8px rgb(29 26 27 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(29 26 27 / 0.06), 0 18px 36px -14px rgb(29 26 27 / 0.26);
+
+  --animate-rise: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-toast: rise 0.25s ease-out both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-balance;
+  }
+  button:not(:disabled),
+  [role="tab"] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(23 20 21 / 0.6);
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Map markers are plain HTML that Leaflet inserts, so they are styled here. */
+.ff-pin {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.35);
+}
+.ff-pin svg {
+  width: 18px;
+  height: 18px;
+}
+.ff-pin-restaurant {
+  background: var(--color-char);
+}
+.ff-pin-customer {
+  background: var(--color-brand-600);
+}
+.ff-pin-rider {
+  width: 46px;
+  height: 46px;
+  background: #1d5fd1;
+}
+.ff-pin-rider svg {
+  width: 24px;
+  height: 24px;
+}
+.leaflet-container {
+  font-family: inherit;
+  background: #ece9e6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
