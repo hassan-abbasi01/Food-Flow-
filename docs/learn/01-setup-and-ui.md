@@ -2,9 +2,9 @@
 
 ## What we built
 
-Nine screens that look and feel like a real product. The data is sample data, so you can learn the **frontend** first, without a database.
+The look and feel of the site: colours, buttons, cards and the main screens. The **frontend** is the part people see and touch.
 
-A real-world comparison: we built the restaurant's dining room. The tables, menu cards and signs are ready. The kitchen (the backend) comes later.
+A real-world comparison: this is the restaurant's dining room, with its tables, menu cards and signs. The kitchen (the backend) comes in later lessons.
 
 ## 1. How a web address becomes a page
 
@@ -52,31 +52,23 @@ const subtotal = cart.lines.reduce((sum, line) => sum + line.price * line.quanti
 ## 4. Where the data comes from
 
 ```
-Page  ->  src/server/data/restaurants.ts  ->  src/mocks/restaurants.ts
+Page  ->  src/server/data/restaurants.ts  ->  PostgreSQL
 ```
 
-Pages never read sample data directly. In Module 4 the middle file will ask PostgreSQL instead, and the pages will not change.
+Pages do not talk to the database directly. One file asks for restaurants, and every page uses it.
 
 ## 5. The map
 
 - **Leaflet** draws the map. **OpenStreetMap** gives the map pictures, called tiles.
-- The route is a list of points that follow real roads, saved in `src/mocks/demo-route.json`.
-- `useDemoRider` moves the rider along those points every second. It is **not GPS**, so the screen says "Demo mode". It plays four times faster than real life so you can see it move.
-- Estimated time = distance left ÷ speed. At 25 km/h, 5 km takes 12 minutes. We always call it an estimate, because traffic is unknown.
-
-## 6. Why the browser cannot be trusted with prices
-
-Anyone can open the browser tools and change a price. The totals you see now are only for display. In Module 6 the server will calculate the total again from the database.
+- `delivery-map.tsx` loads the map only in the browser, because Leaflet needs a real screen to draw on.
 
 ## Practical task
 
-Add a new item to Burger House.
+Change the brand colour.
 
-1. Open `src/mocks/restaurants.ts` and find `menu("burger-house"`.
-2. Copy the `French Fries` line. Paste it at the end of that list.
-3. Change it to `"Loaded Fries"`, price `390`, with your own description.
-4. Save, then open http://localhost:3000/restaurants/burger-house.
-5. Add it to the cart and check that the total goes up by 390.
-6. Run `npm test`. All tests should still pass.
+1. Open `src/app/globals.css` and find the colours that start with `--color-brand-`.
+2. Change `--color-brand-600` to another colour, for example `#0f766e`.
+3. Save and look at http://localhost:3000. The main buttons change.
+4. Change it back.
 
-**Think about it:** why did you not need to change `restaurant-menu.tsx`?
+**Think about it:** why is it better to keep the colour in one place than to write it in every button?

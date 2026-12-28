@@ -1,21 +1,31 @@
-import type { MenuItem } from "./types";
-
-export type CartRestaurant = { slug: string; name: string; deliveryFee: number };
-export type CartLine = Pick<MenuItem, "id" | "name" | "price" | "image"> & { quantity: number };
+export type CartRestaurant = { id: string; slug: string; name: string; deliveryFee: number };
+export type CartLine = {
+  /** Item id plus its options. The same burger with and without cheese is two lines. */
+  key: string;
+  itemId: string;
+  name: string;
+  image: string;
+  /** Price of one, with its options */
+  price: number;
+  options: { id: string; name: string }[];
+  quantity: number;
+};
 export type Cart = { restaurant: CartRestaurant | null; lines: CartLine[] };
 
 export type CartAction =
-  | { type: "add"; restaurant: CartRestaurant; item: MenuItem }
-  | { type: "replace"; restaurant: CartRestaurant; item: MenuItem }
-  | { type: "setQuantity"; id: string; quantity: number }
+  | { type: "add" | "replace"; restaurant: CartRestaurant; line: CartLine }
+  | { type: "setQuantity"; key: string; quantity: number }
+  | { type: "load"; cart: Cart }
   | { type: "clear" };
 
 export const MAX_QUANTITY = 20;
 export const emptyCart: Cart = { restaurant: null, lines: [] };
 
+export const lineKey = (itemId: string, optionIds: string[]) => [itemId, ...[...optionIds].sort()].join(":");
+
 /** One cart can only hold food from one restaurant. */
-export function isFromOtherRestaurant(cart: Cart, slug: string): boolean {
-  return cart.restaurant !== null && cart.restaurant.slug !== slug;
+export function isFromOtherRestaurant(cart: Cart, restaurantId: string): boolean {
+  return cart.restaurant !== null && cart.restaurant.id !== restaurantId;
 }
 
 /** Takes the old cart and an action, and returns a new cart. It never edits the old one. */
@@ -24,43 +34,39 @@ export function cartReducer(cart: Cart, action: CartAction): Cart {
     case "clear":
       return emptyCart;
 
+    case "load":
+      return action.cart;
+
     case "replace":
-      return cartReducer(emptyCart, { ...action, type: "add" });
+      return { restaurant: action.restaurant, lines: [action.line] };
 
     case "add": {
-      if (isFromOtherRestaurant(cart, action.restaurant.slug)) return cart;
-      const existing = cart.lines.find((line) => line.id === action.item.id);
-      if (existing) {
-        return cartReducer(cart, {
-          type: "setQuantity",
-          id: existing.id,
-          quantity: existing.quantity + 1,
-        });
-      }
-      const { id, name, price, image } = action.item;
-      return {
-        restaurant: action.restaurant,
-        lines: [...cart.lines, { id, name, price, image, quantity: 1 }],
-      };
+      if (isFromOtherRestaurant(cart, action.restaurant.id)) return cart;
+      const { line } = action;
+      const existing = cart.lines.find((l) => l.key === line.key);
+      if (!existing) return { restaurant: action.restaurant, lines: [...cart.lines, line] };
+      const quantity = Math.min(existing.quantity + line.quantity, MAX_QUANTITY);
+      return { restaurant: action.restaurant, lines: cart.lines.map((l) => (l.key === line.key ? { ...line, quantity } : l)) };
     }
 
     case "setQuantity": {
       const quantity = Math.min(action.quantity, MAX_QUANTITY);
       const lines = cart.lines
-        .map((line) => (line.id === action.id ? { ...line, quantity } : line))
+        .map((line) => (line.key === action.key ? { ...line, quantity } : line))
         .filter((line) => line.quantity > 0);
       return lines.length ? { ...cart, lines } : emptyCart;
     }
   }
 }
 
-/**
- * Totals for display only. From Module 6 the server calculates the real total,
- * because anything in the browser can be changed by the user.
- */
+/** Totals for display only. The server calculates the real total when an order is placed. */
 export function cartTotals(cart: Cart) {
   const subtotal = cart.lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
   const itemCount = cart.lines.reduce((sum, line) => sum + line.quantity, 0);
   const deliveryFee = cart.restaurant?.deliveryFee ?? 0;
   return { subtotal, itemCount, deliveryFee, total: subtotal + deliveryFee };
 }
+
+/** What we send to the server: ids and quantities, never prices. */
+export const toRequest = (cart: Cart) =>
+  cart.lines.map(({ itemId, quantity, options }) => ({ itemId, quantity, optionIds: options.map((o) => o.id) }));

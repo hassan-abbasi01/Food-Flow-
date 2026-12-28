@@ -105,8 +105,8 @@ export default async function HomePage() {
         <section className="relative isolate mt-16 overflow-hidden rounded-3xl bg-brand-600 text-white">
           <div className="max-w-xl p-8 sm:p-12">
             <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Know where dinner is</h2>
-            <p className="mt-3 text-white/90">Every step is on one screen, from the kitchen to your street. Open the sample order to see it move.</p>
-            <ButtonLink href="/orders/FF12345" variant="dark" size="lg" className="mt-6">See live tracking <ArrowRight /></ButtonLink>
+            <p className="mt-3 text-white/90">Every step is on one screen, from the kitchen to your street. You see your rider move on the map.</p>
+            <ButtonLink href="/orders" variant="dark" size="lg" className="mt-6">Track my order <ArrowRight /></ButtonLink>
           </div>
           <div className="absolute inset-y-0 right-0 -z-10 hidden w-2/5 md:block">
             <Image src="/images/burger-zinger.jpg" alt="" fill sizes="40vw" className="object-cover" />

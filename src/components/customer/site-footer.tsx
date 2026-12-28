@@ -2,8 +2,8 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 
 const columns = [
-  { title: "Order", links: [["All restaurants", "/restaurants"], ["Your cart", "/cart"], ["Track an order", "/orders/FF12345"]] },
-  { title: "Explore the panels", links: [["Rider", "/rider"], ["Restaurant owner", "/owner"], ["Super admin", "/admin"]] },
+  { title: "Order", links: [["All restaurants", "/restaurants"], ["Your cart", "/cart"], ["My orders", "/orders"]] },
+  { title: "Work with us", links: [["Become a rider", "/partner#rider"], ["Add your restaurant", "/partner#restaurant"], ["Sign in", "/sign-in"]] },
 ];
 
 export function SiteFooter() {
@@ -13,7 +13,7 @@ export function SiteFooter() {
         <div>
           <Logo inverted />
           <p className="mt-4 max-w-sm text-sm text-white/70">
-            A learning project. Restaurants, prices, reviews and orders on this site are sample data.
+            Food from local kitchens, with cash on delivery and live rider tracking.
           </p>
         </div>
         {columns.map((column) => (

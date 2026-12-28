@@ -1,7 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, type ComponentProps, type ReactNode } from "react";
-import { Button } from "./button";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
 const ToastContext = createContext<(message: string) => void>(() => {});
 export const useToast = () => useContext(ToastContext);
@@ -28,10 +27,4 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       </div>
     </ToastContext>
   );
-}
-
-/** A button whose backend does not exist yet. It says so instead of pretending. */
-export function ComingSoonButton({ feature, module, ...props }: Omit<ComponentProps<typeof Button>, "onClick"> & { feature: string; module: number }) {
-  const toast = useToast();
-  return <Button {...props} onClick={() => toast(`${feature} arrives in Module ${module}.`)} />;
 }

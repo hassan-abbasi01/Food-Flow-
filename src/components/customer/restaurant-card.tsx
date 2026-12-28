@@ -23,7 +23,7 @@ export function RestaurantCard({ restaurant: r }: { restaurant: RestaurantSummar
           <h3 className="text-lg leading-tight font-bold">{r.name}</h3>
           <span className="flex items-center gap-1 text-sm font-bold">
             <Star className="size-4 fill-amber-400 text-amber-400" aria-hidden="true" />
-            <span className="sr-only">Rated</span>{r.rating}
+            {r.rating === null ? "New" : <><span className="sr-only">Rated</span>{r.rating}</>}
           </span>
         </div>
         <p className="mt-1 truncate text-sm text-ink-soft">{r.cuisines.join(", ")}</p>

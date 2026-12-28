@@ -1,6 +1,6 @@
 # Module 14: Deployment
 
-**Status:** Planned
+**Status:** Prepared, not online. This needs your GitHub, Vercel and Neon accounts
 
 ## Goal
 
@@ -12,28 +12,40 @@ Put the site online.
 
 ## Data
 
-- Production branch on Neon
+- A separate production database on Neon
 
-## API
+## Server functions
 
-- None
+- `vercel-build` updates the tables, then builds the site
 
 ## Rules
 
 - Production has its own database and secrets
-- Migrations run before the new version goes live
-- Real GPS is tested on a phone, because it needs HTTPS
+- If a migration fails, the new version does not go live
 
 ## Security
 
 - Secrets are stored in Vercel, never in Git
-- Demo accounts are not created in production
+- Sample accounts are refused in production
 
 ## Acceptance checklist
 
-- [ ] The live site passes a short smoke test
-- [ ] A new clone runs by following the README
+- [x] The production build works on this computer
+- [x] A fresh copy runs by following the README
+- [ ] Code pushed to GitHub
+- [ ] Neon production database created
+- [ ] Four settings added in Vercel: `DATABASE_URL`, `DIRECT_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`
+- [ ] First deployment finished
+- [ ] First admin created with `npm run db:admin`
+- [ ] One complete order placed on the live site
+- [ ] GPS tried on a real phone
 
-## Test results
+## Tests
 
-Not built yet.
+- The steps are in the [README](../../README.md#put-it-online-vercel-and-neon)
+
+Totals for the whole project are in [Module 13](13-notifications-and-testing.md).
+
+## Known limits
+
+- Vercel's free Hobby plan is for personal, non-commercial use. Check its terms before running a real business

@@ -6,15 +6,17 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { lineKey } from "@/lib/cart";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/money";
-import type { MenuItem, Restaurant } from "@/lib/types";
+import type { MenuItemView, RestaurantDetails } from "@/lib/types";
+import { ItemOptions } from "./item-options";
 import { CartPanel } from "./cart-parts";
 import { useCart } from "./cart-provider";
 
 const tabs = ["Menu", "Reviews", "About"] as const;
 
-function ItemCard({ item, canOrder, onAdd }: { item: MenuItem; canOrder: boolean; onAdd: () => void }) {
+function ItemCard({ item, canOrder, onAdd }: { item: MenuItemView; canOrder: boolean; onAdd: () => void }) {
   return (
     <li className="group flex overflow-hidden rounded-2xl bg-white shadow-card transition hover:shadow-lift sm:flex-col">
       <div className="relative w-32 shrink-0 overflow-hidden bg-char sm:aspect-[4/3] sm:w-full">
@@ -36,14 +38,17 @@ function ItemCard({ item, canOrder, onAdd }: { item: MenuItem; canOrder: boolean
   );
 }
 
-export function RestaurantMenu({ restaurant }: { restaurant: Restaurant }) {
+export function RestaurantMenu({ restaurant }: { restaurant: RestaurantDetails }) {
   const [tab, setTab] = useState<(typeof tabs)[number]>("Menu");
   const [category, setCategory] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const { add, totals } = useCart();
   const categories = [...new Set(restaurant.menu.map((item) => item.category))];
   const items = restaurant.menu.filter((item) => !category || item.category === category);
-  const { slug, name, deliveryFee } = restaurant;
+  const { id, slug, name, deliveryFee } = restaurant;
+  const [choosing, setChoosing] = useState<MenuItemView | null>(null);
+  const addPlain = (item: MenuItemView) =>
+    add({ id, slug, name, deliveryFee }, { key: lineKey(item.id, []), itemId: item.id, name: item.name, image: item.image, price: item.price, options: [], quantity: 1 });
 
   return (
     <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-6 sm:px-6 lg:grid-cols-[1fr_21rem]">
@@ -69,7 +74,7 @@ export function RestaurantMenu({ restaurant }: { restaurant: Restaurant }) {
           {tab === "Menu" && (
             <>
               {!restaurant.isOpen && (
-                <p className="mb-5 rounded-2xl bg-warn-soft px-5 py-4 font-medium text-warn">{name} is closed now. Hours: {restaurant.hours}.</p>
+                <p className="mb-5 rounded-2xl bg-warn-soft px-5 py-4 font-medium text-warn">{name} is not taking orders now. Hours: {restaurant.hours}.</p>
               )}
               <div role="group" aria-label="Menu categories" className="-mx-4 mb-5 flex gap-2 scrollbar-none overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0">
                 {[null, ...categories].map((value) => (
@@ -86,21 +91,22 @@ export function RestaurantMenu({ restaurant }: { restaurant: Restaurant }) {
               </div>
               <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {items.map((item) => (
-                  <ItemCard key={item.id} item={item} canOrder={restaurant.isOpen} onAdd={() => add({ slug, name, deliveryFee }, item)} />
+                  <ItemCard key={item.id} item={item} canOrder={restaurant.isOpen} onAdd={() => (item.optionGroups.length ? setChoosing(item) : addPlain(item))} />
                 ))}
               </ul>
             </>
           )}
 
+          {tab === "Reviews" && restaurant.reviews.length === 0 && <p className="py-8 text-ink-soft">No reviews yet. Order and be the first.</p>}
           {tab === "Reviews" && (
             <ul className="space-y-4">
               {restaurant.reviews.map((review) => (
-                <li key={review.author} className="rounded-2xl bg-white p-5 shadow-card">
+                <li key={review.id} className="rounded-2xl bg-white p-5 shadow-card">
                   <div className="flex items-center justify-between gap-3">
                     <p className="font-bold">{review.author}</p>
                     <span className="flex items-center gap-1 text-sm font-bold"><Star className="size-4 fill-amber-400 text-amber-400" aria-hidden="true" />{review.rating} of 5</span>
                   </div>
-                  <p className="mt-2">{review.text}</p>
+                  {review.text && <p className="mt-2">{review.text}</p>}
                   <p className="mt-2 text-sm text-ink-soft">{review.when}</p>
                 </li>
               ))}
@@ -112,7 +118,7 @@ export function RestaurantMenu({ restaurant }: { restaurant: Restaurant }) {
               <p className="max-w-prose">{restaurant.about}</p>
               <dl className="mt-6 grid gap-4 sm:grid-cols-2">
                 <div><dt className="text-sm text-ink-soft">Opening hours</dt><dd className="font-semibold">{restaurant.hours}</dd></div>
-                <div><dt className="text-sm text-ink-soft">Area</dt><dd className="font-semibold">{restaurant.area}</dd></div>
+                <div><dt className="text-sm text-ink-soft">Address</dt><dd className="font-semibold">{restaurant.address}</dd></div>
               </dl>
             </div>
           )}
@@ -135,6 +141,16 @@ export function RestaurantMenu({ restaurant }: { restaurant: Restaurant }) {
         </div>
       )}
       <Dialog open={cartOpen} onClose={() => setCartOpen(false)} title="Your cart" sheet><CartPanel /></Dialog>
+      {choosing && (
+        <ItemOptions
+          item={choosing}
+          onClose={() => setChoosing(null)}
+          onAdd={(line) => {
+            add({ id, slug, name, deliveryFee }, line);
+            setChoosing(null);
+          }}
+        />
+      )}
     </div>
   );
 }

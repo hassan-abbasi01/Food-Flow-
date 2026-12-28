@@ -1,72 +1,45 @@
-import { Banknote, Bike, ChartNoAxesColumn, ClipboardList, LayoutDashboard, Settings, Store, Users, Wallet } from "lucide-react";
+import { Banknote, Bike, Store, Users } from "lucide-react";
 import type { Metadata } from "next";
-import { ApprovalList } from "@/components/dashboard/approval-list";
+import Link from "next/link";
+import { DecisionButtons } from "@/components/admin/decision-buttons";
 import { AreaChart } from "@/components/dashboard/area-chart";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { PageTitle, panelCard } from "@/components/dashboard/dashboard-shell";
 import { StatTile } from "@/components/dashboard/stat-tile";
-import { StatusBadge } from "@/components/ui/badge";
+import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { formatMoney } from "@/lib/money";
-import { getAdminDashboard } from "@/server/data/dashboards";
+import { getOverview } from "@/server/services/admin";
+import { requirePageRole } from "@/server/session";
 
 export const metadata: Metadata = { title: "Super admin" };
 
-const sections = [
-  { label: "Dashboard", icon: LayoutDashboard, href: "/admin" },
-  { label: "Restaurants", icon: Store, module: 12 },
-  { label: "Users", icon: Users, module: 12 },
-  { label: "Riders", icon: Bike, module: 12 },
-  { label: "Orders", icon: ClipboardList, module: 12 },
-  { label: "Payments", icon: Wallet, module: 12 },
-  { label: "Reports", icon: ChartNoAxesColumn, module: 12 },
-  { label: "Settings", icon: Settings, module: 12 },
-];
-
 export default async function AdminPage() {
-  const { totals, orders, recentOrders, applications } = await getAdminDashboard();
-  const weekOrders = orders.reduce((sum, day) => sum + day.value, 0);
+  const data = await getOverview(await requirePageRole("/admin", "ADMIN"));
   const number = (value: number) => value.toLocaleString("en-PK");
-  const card = "min-w-0 rounded-2xl bg-white p-5 shadow-card sm:p-6";
-
+  const applications = [
+    ...data.pendingRestaurants.map((r) => ({ kind: "restaurant" as const, id: r.id, name: r.name, detail: `Restaurant, ${r.area}` })),
+    ...data.pendingRiders.map((r) => ({ kind: "rider" as const, id: r.id, name: r.user.name, detail: `Rider, ${r.city}, ${r.vehicle}` })),
+  ];
   return (
-    <DashboardShell panel="Super admin" title="Platform overview" subtitle="All restaurants, riders and orders" sections={sections}>
+    <>
+      <AutoRefresh seconds={15} />
+      <PageTitle title="Platform overview" text="All restaurants, riders and orders" />
       <div className="space-y-6">
+        {data.waitingForRider > 0 && <Link href="/admin/orders" className="block rounded-2xl bg-warn-soft px-5 py-4 font-semibold text-warn hover:underline">{data.waitingForRider} {data.waitingForRider === 1 ? "order is" : "orders are"} ready but no rider is available. Assign one.</Link>}
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatTile label="Restaurants" value={number(totals.restaurants)} icon={<Store />} />
-          <StatTile label="Users" value={number(totals.users)} icon={<Users />} />
-          <StatTile label="Riders online" value={number(totals.ridersOnline)} icon={<Bike />} />
-          <StatTile label="Cash to collect" value={formatMoney(totals.codToCollect)} note="From active cash orders" icon={<Banknote />} />
+          <StatTile label="Restaurants" value={number(data.restaurants)} icon={<Store />} />
+          <StatTile label="Users" value={number(data.users)} icon={<Users />} />
+          <StatTile label="Riders online" value={number(data.ridersOnline)} icon={<Bike />} />
+          <StatTile label="Cash to collect" value={formatMoney(data.cashToCollect)} note="From active cash orders" icon={<Banknote />} />
         </div>
         <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
-          <section className={card}>
-            <h2 className="text-xl font-bold">Orders per day, this week</h2>
-            <p className="mb-6 text-sm text-ink-soft">{number(weekOrders)} in total</p>
-            <AreaChart title="Orders per day" points={orders} />
-          </section>
-          <section className={card}>
-            <h2 className="mb-5 text-xl font-bold">Waiting for approval</h2>
-            <ApprovalList initial={applications} />
+          <section className={panelCard}><h2 className="mb-6 text-xl font-bold">Delivered orders, last 7 days</h2><AreaChart title="Delivered orders per day" points={data.days.map((d) => ({ label: d.label, value: d.orders }))} /></section>
+          <section className={panelCard}>
+            <h2 className="mb-3 text-xl font-bold">Waiting for approval</h2>
+            {applications.length === 0 && <p className="py-6 text-ink-soft">All applications are reviewed.</p>}
+            <ul className="divide-y divide-line">{applications.map((a) => <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-bold">{a.name}</p><p className="text-sm text-ink-soft">{a.detail}</p></div><DecisionButtons kind={a.kind} id={a.id} name={a.name} status="PENDING" /></li>)}</ul>
           </section>
         </div>
-        <section className={card}>
-          <h2 className="mb-4 text-xl font-bold">Recent orders</h2>
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Recent orders table">
-            <table className="w-full min-w-[42rem] text-sm">
-              <thead className="text-left text-ink-soft">
-                <tr className="border-b border-line [&_th]:py-3 [&_th]:pr-4 [&_th]:font-medium"><th>Order</th><th>Restaurant</th><th>Customer</th><th>Rider</th><th className="text-right">Total</th><th className="pl-6">Status</th></tr>
-              </thead>
-              <tbody>
-                {recentOrders.map((order) => (
-                  <tr key={order.id} className="border-b border-line last:border-0 [&_td]:py-3.5 [&_td]:pr-4">
-                    <td className="font-bold">#{order.id}</td><td>{order.restaurant}</td><td>{order.customer}</td>
-                    <td className={order.rider ? "" : "text-ink-soft"}>{order.rider ?? "Not assigned"}</td>
-                    <td className="text-right tabular-nums">{formatMoney(order.total)}</td><td className="pl-6"><StatusBadge status={order.status} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
       </div>
-    </DashboardShell>
+    </>
   );
 }

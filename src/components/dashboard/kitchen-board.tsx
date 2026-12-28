@@ -1,57 +1,56 @@
-"use client";
-
 import { Bike, Clock } from "lucide-react";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { useToast } from "@/components/ui/toast";
+import { ActionButton, ReasonButton } from "@/components/ui/action-button";
+import { minutesAgo, orderCode } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
-import type { KitchenOrder } from "@/mocks/dashboards";
+import type { OrderStatus } from "@/lib/types";
+import { advanceOrder, rejectOrder } from "@/server/actions";
+import type { getKitchen } from "@/server/services/restaurants";
 
-const columns: { stage: KitchenOrder["stage"]; title: string; empty: string }[] = [
-  { stage: "new", title: "New orders", empty: "New orders will show here." },
-  { stage: "preparing", title: "Preparing", empty: "Accept an order to start cooking." },
-  { stage: "ready", title: "Ready for pickup", empty: "Finished orders wait here for a rider." },
+type KitchenOrder = Awaited<ReturnType<typeof getKitchen>>["orders"][number];
+
+const columns: { title: string; statuses: OrderStatus[]; empty: string }[] = [
+  { title: "New orders", statuses: ["PENDING"], empty: "New orders will show here." },
+  { title: "In the kitchen", statuses: ["ACCEPTED", "PREPARING"], empty: "Accept an order to start cooking." },
+  { title: "Ready for pickup", statuses: ["READY_FOR_PICKUP"], empty: "Finished orders wait here for a rider." },
 ];
 
-/** Demo only: moves tickets on this screen. Module 7 saves each change on the server. */
-export function KitchenBoard({ initial }: { initial: KitchenOrder[] }) {
-  const [orders, setOrders] = useState(initial);
-  const toast = useToast();
+function riderText({ assignments: [open] }: KitchenOrder) {
+  if (!open) return "Looking for a rider";
+  if (open.status === "OFFERED") return "Asking a rider";
+  return `${open.rider.user.name}, ${open.rider.plate}${open.arrivedAt ? " is here" : " is coming"}`;
+}
 
-  function move(id: string, stage: KitchenOrder["stage"], message: string) {
-    setOrders((old) => old.map((order) => (order.id === id ? { ...order, stage } : order)));
-    toast(`Demo: order #${id} ${message}`);
-  }
-  function reject(id: string) {
-    setOrders((old) => old.filter((order) => order.id !== id));
-    toast(`Demo: order #${id} rejected`);
-  }
-
+export function KitchenBoard({ orders }: { orders: KitchenOrder[] }) {
   return (
     <div className="grid gap-4 md:grid-cols-3">
-      {columns.map(({ stage, title, empty }) => {
-        const tickets = orders.filter((order) => order.stage === stage);
+      {columns.map(({ title, statuses, empty }) => {
+        const tickets = orders.filter((order) => statuses.includes(order.status));
         return (
-          <section key={stage} aria-label={title} className="rounded-2xl bg-ink/5 p-3">
-            <h3 className="flex items-center justify-between px-1 pb-3 font-bold">{title}<span className="grid size-7 place-items-center rounded-full bg-white text-sm">{tickets.length}</span></h3>
+          <section key={title} aria-label={title} className="rounded-2xl bg-ink/5 p-3">
+            <h2 className="flex items-center justify-between px-1 pb-3 font-bold">{title}<span className="grid size-7 place-items-center rounded-full bg-white text-sm">{tickets.length}</span></h2>
             <ul className="space-y-3">
               {tickets.map((order) => (
                 <li key={order.id} className="rounded-xl bg-white p-4 shadow-card">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-bold">#{order.id}</p>
-                    <p className="flex items-center gap-1 text-xs text-ink-soft"><Clock className="size-3.5" aria-hidden="true" />{order.minutesAgo} min ago</p>
+                    <p className="font-bold">#{orderCode(order.number)}</p>
+                    <p className="flex items-center gap-1 text-xs text-ink-soft"><Clock className="size-3.5" aria-hidden="true" />{minutesAgo(order.createdAt)}</p>
                   </div>
-                  <p className="text-sm text-ink-soft">{order.customer}</p>
-                  <ul className="my-3 border-y border-dashed border-ink/20 py-3 text-sm font-medium">{order.items.map((item) => <li key={item}>{item}</li>)}</ul>
+                  <p className="text-sm text-ink-soft">{order.customerName}</p>
+                  <ul className="my-3 space-y-1 border-y border-dashed border-ink/20 py-3 text-sm font-medium">
+                    {order.items.map((item) => <li key={item.id}>{item.quantity} × {item.name}{item.options.length > 0 && <span className="block text-xs font-normal text-ink-soft">{item.options.join(", ")}</span>}</li>)}
+                  </ul>
                   <p className="text-sm font-bold">{formatMoney(order.total)}</p>
-                  {stage === "new" && (
-                    <div className="mt-3 flex gap-2">
-                      <Button size="sm" className="flex-1" onClick={() => move(order.id, "preparing", "accepted")}>Accept</Button>
-                      <Button size="sm" variant="outline" onClick={() => reject(order.id)}>Reject</Button>
-                    </div>
-                  )}
-                  {stage === "preparing" && <Button size="sm" variant="dark" className="mt-3 w-full" onClick={() => move(order.id, "ready", "is ready for pickup")}>Mark ready</Button>}
-                  {stage === "ready" && <p className="mt-3 flex items-center gap-2 text-sm text-ink-soft"><Bike className="size-4" aria-hidden="true" />{order.rider ?? "Waiting for a rider"}</p>}
+                  <div className="mt-3 flex gap-2">
+                    {order.status === "PENDING" && (
+                      <>
+                        <ActionButton size="sm" className="flex-1" action={advanceOrder.bind(null, order.id, "PENDING")}>Accept</ActionButton>
+                        <ReasonButton size="sm" variant="outline" title={`Reject #${orderCode(order.number)}?`} submit="Reject order" action={rejectOrder.bind(null, order.id)}>Reject</ReasonButton>
+                      </>
+                    )}
+                    {order.status === "ACCEPTED" && <ActionButton size="sm" className="flex-1" action={advanceOrder.bind(null, order.id, "ACCEPTED")}>Start preparing</ActionButton>}
+                    {order.status === "PREPARING" && <ActionButton size="sm" variant="dark" className="flex-1" action={advanceOrder.bind(null, order.id, "PREPARING")}>Mark ready</ActionButton>}
+                    {order.status === "READY_FOR_PICKUP" && <p className="flex items-center gap-2 text-sm text-ink-soft"><Bike className="size-4 shrink-0" aria-hidden="true" />{riderText(order)}</p>}
+                  </div>
                 </li>
               ))}
               {tickets.length === 0 && <li className="px-3 py-8 text-center text-sm text-ink-soft">{empty}</li>}

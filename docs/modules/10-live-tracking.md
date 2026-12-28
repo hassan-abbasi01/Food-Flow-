@@ -1,6 +1,6 @@
 # Module 10: GPS and live tracking
 
-**Status:** Planned
+**Status:** Done (28 December 2026). Not yet tried on a real phone
 
 ## Goal
 
@@ -8,38 +8,52 @@ Customers follow the real rider on a map.
 
 ## Screens
 
-- `/orders/[id]` live map
-- `/rider` location sharing
+- `/orders/[id]`: map, route, estimated arrival
+- `/rider`: location sharing
 
 ## Data
 
-- RiderLocation: latitude, longitude, accuracy, time, source (GPS or DEMO)
+- RiderLocation keeps only the latest position
+- The road route is saved with the assignment and used again
 
-## API
+## Server functions
 
-- Send location (rider)
-- Read location for an order (customer)
-- Route lookup through our server
+- `POST /api/rider/location`
+- `getLiveDelivery` and `getTrackedOrder`
 
 ## Rules
 
-- Send every 5 to 10 seconds, only during an active delivery
-- Arrival time is always called an estimate, and is hidden when no route is available
-- DEMO points are always labelled
+- Positions come only from the rider's real GPS. There is no simulated movement
+- Sent every 6 seconds during a delivery and once a minute while waiting
+- A position older than 1 minute is shown as old
+- No route means no arrival time. The site never guesses
+- Going offline deletes the position
 
 ## Security
 
-- Only that order's customer, its rider and admins can read a location
-- Updates are refused after delivery
-- The free OSRM service receives coordinates only, no names
+- Only that order's customer, its rider and admins can see the position, and only during the delivery
+- Positions are refused from riders who are not approved and online
+- Other websites cannot send a position
+- The routing service receives coordinates only
 
 ## Acceptance checklist
 
-- [ ] A stranger's request returns 404
-- [ ] An old location is shown as old
-- [ ] If routing fails, the map works and says the estimate is unavailable
-- [ ] Refusing location permission shows clear help
+- [x] A stranger cannot see the order or the rider
+- [x] An old position is marked as old and gives no arrival time
+- [x] The map works when routing fails
+- [x] A rider who blocks location sees how to fix it
+- [x] The rider's marker moves on the customer's screen without a refresh
+- [ ] A real ride with a phone over HTTPS
 
-## Test results
+## Tests
 
-Not built yet.
+- `tests/unit/geo.test.ts`, `tests/integration/delivery.test.ts`
+- `tests/e2e/order.spec.ts` uses the browser's test GPS and a stand-in for the routing service
+- The real OSRM service was called once by hand with the same request: 6.6 km, 121 road points
+
+Totals for the whole project are in [Module 13](13-notifications-and-testing.md).
+
+## Known limits
+
+- Phones usually stop GPS in the browser when the screen is locked
+- OSRM and OpenStreetMap are free public services without a guarantee

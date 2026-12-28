@@ -1,0 +1,485 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  RESTAURANT_OWNER
+  RIDER
+  ADMIN
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum OrderStatus {
+  PENDING
+  ACCEPTED
+  PREPARING
+  READY_FOR_PICKUP
+  PICKED_UP
+  OUT_FOR_DELIVERY
+  DELIVERED
+  REJECTED
+  CANCELLED
+  DELIVERY_FAILED
+}
+
+enum PaymentMethod {
+  COD
+  ONLINE
+}
+
+enum PaymentStatus {
+  COD_PENDING
+  COLLECTED
+  ONLINE_PENDING
+  PAID
+  FAILED
+  CANCELLED
+  REFUND_PENDING
+  REFUNDED
+}
+
+enum AssignmentStatus {
+  OFFERED
+  ACCEPTED
+  REJECTED
+  EXPIRED
+  CANCELLED
+  COMPLETED
+}
+
+// ---------- People and sign-in (Better Auth uses the first four) ----------
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  role          Role     @default(CUSTOMER)
+  suspended     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+  staff         RestaurantStaff[]
+  rider         RiderProfile?
+  cart          Cart?
+  addresses     Address[]
+  orders        Order[]
+  history       OrderStatusHistory[]
+  notifications Notification[]
+  reviews       Review[]
+  auditLogs     AuditLog[]
+
+  @@index([role])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model RateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String
+  line      String
+  area      String
+  city      String
+  phone     String
+  lat       Float
+  lng       Float
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ---------- Restaurants and menus ----------
+
+model Restaurant {
+  id              String         @id @default(cuid())
+  slug            String         @unique
+  name            String
+  tagline         String
+  about           String
+  cuisines        String[]
+  image           String
+  phone           String
+  address         String
+  area            String
+  lat             Float
+  lng             Float
+  /// Minutes after midnight, Pakistan time. Closing may be after midnight (e.g. 1500 = 1 AM).
+  opensAt         Int            @default(0)
+  closesAt        Int            @default(1440)
+  prepMinutes     Int            @default(20)
+  freeDelivery    Boolean        @default(false)
+  acceptingOrders Boolean        @default(true)
+  status          ApprovalStatus @default(PENDING)
+  ratingSum       Int            @default(0)
+  ratingCount     Int            @default(0)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  staff      RestaurantStaff[]
+  categories MenuCategory[]
+  carts      Cart[]
+  orders     Order[]
+  reviews    Review[]
+
+  @@index([status])
+}
+
+model RestaurantStaff {
+  id           String     @id @default(cuid())
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, restaurantId])
+  @@index([restaurantId])
+}
+
+model MenuCategory {
+  id           String     @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name         String
+  sortOrder    Int        @default(0)
+  items        MenuItem[]
+
+  @@unique([restaurantId, name])
+}
+
+model MenuItem {
+  id           String        @id @default(cuid())
+  categoryId   String
+  category     MenuCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  name         String
+  description  String
+  /// Whole rupees
+  price        Int
+  image        String
+  available    Boolean       @default(true)
+  /// Removed items are hidden, never deleted, so old orders keep their link.
+  archived     Boolean       @default(false)
+  sortOrder    Int           @default(0)
+  optionGroups OptionGroup[]
+  cartItems    CartItem[]
+  orderItems   OrderItem[]
+
+  @@index([categoryId, archived])
+}
+
+model OptionGroup {
+  id         String   @id @default(cuid())
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  name       String
+  minChoices Int      @default(0)
+  maxChoices Int      @default(1)
+  sortOrder  Int      @default(0)
+  options    Option[]
+
+  @@index([menuItemId])
+}
+
+model Option {
+  id        String      @id @default(cuid())
+  groupId   String
+  group     OptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  name      String
+  /// Extra whole rupees added to the item price
+  price     Int         @default(0)
+  sortOrder Int         @default(0)
+
+  @@index([groupId])
+}
+
+model Cart {
+  id           String     @id @default(cuid())
+  userId       String     @unique
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  updatedAt    DateTime   @updatedAt
+  items        CartItem[]
+}
+
+model CartItem {
+  id         String   @id @default(cuid())
+  cartId     String
+  cart       Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  quantity   Int
+  optionIds  String[]
+
+  @@index([cartId])
+}
+
+// ---------- Orders ----------
+
+model Order {
+  id             String      @id @default(cuid())
+  number         Int         @unique @default(autoincrement())
+  customerId     String
+  customer       User        @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  restaurantId   String
+  restaurant     Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  status         OrderStatus @default(PENDING)
+  subtotal       Int
+  deliveryFee    Int
+  total          Int
+  /// Platform share of the subtotal, fixed when the order is placed
+  commission     Int
+  /// What the rider earns, fixed when the order is placed
+  riderPayout    Int
+  /// A copy of the address, so later edits do not change old orders
+  customerName   String
+  phone          String
+  addressLine    String
+  area           String
+  city           String
+  lat            Float
+  lng            Float
+  note           String      @default("")
+  /// Sent once per checkout. The same key can never create two orders.
+  idempotencyKey String
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  deliveredAt    DateTime?
+
+  items       OrderItem[]
+  history     OrderStatusHistory[]
+  payment     Payment?
+  assignments RiderAssignment[]
+  review      Review?
+
+  @@unique([customerId, idempotencyKey])
+  @@index([customerId, createdAt])
+  @@index([restaurantId, status, createdAt])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id         String    @id @default(cuid())
+  orderId    String
+  order      Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId String?
+  menuItem   MenuItem? @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+  /// Copies of the name, price and options at the time of the order
+  name       String
+  unitPrice  Int
+  quantity   Int
+  options    String[]
+
+  @@index([orderId])
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    OrderStatus
+  actorId   String?
+  actor     User?       @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  note      String      @default("")
+  createdAt DateTime    @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model Payment {
+  id          String        @id @default(cuid())
+  orderId     String        @unique
+  order       Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  method      PaymentMethod
+  status      PaymentStatus
+  amount      Int
+  provider    String?
+  providerRef String?       @unique
+  collectedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([status])
+}
+
+// ---------- Riders, dispatch and tracking ----------
+
+model RiderProfile {
+  id          String         @id @default(cuid())
+  userId      String         @unique
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phone       String
+  city        String
+  vehicle     String
+  plate       String
+  status      ApprovalStatus @default(PENDING)
+  online      Boolean        @default(false)
+  lastSeenAt  DateTime?
+  ratingSum   Int            @default(0)
+  ratingCount Int            @default(0)
+  createdAt   DateTime       @default(now())
+
+  assignments RiderAssignment[]
+  location    RiderLocation?
+  reviews     Review[]
+
+  @@index([status, online])
+}
+
+model RiderAssignment {
+  id            String           @id @default(cuid())
+  orderId       String
+  order         Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  riderId       String
+  rider         RiderProfile     @relation(fields: [riderId], references: [id], onDelete: Restrict)
+  status        AssignmentStatus @default(OFFERED)
+  offeredAt     DateTime         @default(now())
+  expiresAt     DateTime
+  respondedAt   DateTime?
+  arrivedAt     DateTime?
+  finishedAt    DateTime?
+  earnings      Int              @default(0)
+  /// Last road route from the routing service: points, metres and seconds
+  route         Json?
+  routeStage    String?
+  routeTriedAt  DateTime?
+
+  @@index([orderId])
+  @@index([riderId, status])
+  @@index([status, expiresAt])
+}
+
+model RiderLocation {
+  id           String       @id @default(cuid())
+  riderId      String       @unique
+  rider        RiderProfile @relation(fields: [riderId], references: [id], onDelete: Cascade)
+  /// The active delivery this position belongs to, if any
+  assignmentId String?
+  lat          Float
+  lng          Float
+  accuracy     Float
+  recordedAt   DateTime
+}
+
+// ---------- Messages, reviews and platform ----------
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  href      String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt, createdAt])
+}
+
+model Review {
+  id           String        @id @default(cuid())
+  orderId      String        @unique
+  order        Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customerId   String
+  customer     User          @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  restaurantId String
+  restaurant   Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  riderId      String?
+  rider        RiderProfile? @relation(fields: [riderId], references: [id], onDelete: SetNull)
+  foodRating   Int
+  riderRating  Int?
+  comment      String        @default("")
+  createdAt    DateTime      @default(now())
+
+  @@index([restaurantId, createdAt])
+}
+
+model PlatformSettings {
+  id                  Int @id @default(1)
+  commissionPercent   Int @default(15)
+  deliveryFee         Int @default(80)
+  riderPayout         Int @default(120)
+  offerTimeoutSeconds Int @default(45)
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  adminId   String
+  admin     User     @relation(fields: [adminId], references: [id], onDelete: Restrict)
+  action    String
+  target    String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

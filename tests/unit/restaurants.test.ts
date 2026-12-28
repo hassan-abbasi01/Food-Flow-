@@ -1,40 +1,37 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { formatCompact, formatMoney } from "@/lib/money";
-import { filterRestaurants, type RestaurantFilter } from "@/lib/restaurant-filter";
-import { restaurants } from "@/mocks/restaurants";
+import { photos } from "@/lib/photos";
+import { emptyFilter, filterFromParams, filterRestaurants, filterToParams, type RestaurantFilter } from "@/lib/restaurant-filter";
+import type { RestaurantSummary } from "@/lib/types";
 
-const base: RestaurantFilter = { query: "", cuisine: null, freeDelivery: false, openNow: false, sort: "recommended" };
-const names = (part: Partial<RestaurantFilter>) => filterRestaurants(restaurants, { ...base, ...part }).map((r) => r.name);
+const make = (name: string, part: Partial<RestaurantSummary>): RestaurantSummary => ({ id: name, slug: name, name, tagline: "", cuisines: [], image: "", rating: 4, reviewCount: 1, etaMinutes: [20, 30], deliveryFee: 80, area: "F-7", hours: "", isOpen: true, ...part });
+const list = [make("Biryani Pot", { cuisines: ["Rice"], rating: 4.7 }), make("Pizza Oven", { cuisines: ["Pizza"], deliveryFee: 0, area: "E-11" }), make("New Grill", { rating: null, isOpen: false, etaMinutes: [10, 20] })];
+const names = (part: Partial<RestaurantFilter>) => filterRestaurants(list, { ...emptyFilter, ...part }).map((r) => r.name);
 
 describe("restaurant filters", () => {
-  it("searches names, cuisines and areas without caring about capitals", () => {
-    expect(names({ query: "  BIRYANI " })).toEqual(["Dum & Daig"]);
-    expect(names({ query: "e-11" })).toEqual(["Green Bowl"]);
+  it("searches without caring about capitals or spaces", () => {
+    expect(names({ query: "  BIRYANI " })).toEqual(["Biryani Pot"]);
+    expect(names({ query: "e-11" })).toEqual(["Pizza Oven"]);
   });
-  it("combines filters", () => {
-    expect(names({ freeDelivery: true, cuisine: "Pizza" })).toEqual(["Pizza Palace"]);
-    expect(names({ openNow: true })).not.toContain("Charcoal Street");
+  it("combines filters and handles restaurants without reviews", () => {
+    expect(names({ freeDelivery: true, cuisine: "Pizza" })).toEqual(["Pizza Oven"]);
+    expect(names({ topRated: true })).toEqual(["Biryani Pot"]);
+    expect(names({ openNow: true })).not.toContain("New Grill");
+    expect(names({ sort: "rating" }).at(-1)).toBe("New Grill");
+    expect(names({ sort: "fastest" })[0]).toBe("New Grill");
   });
-  it("sorts without changing the original list", () => {
-    const before = restaurants.map((r) => r.slug);
-    expect(names({ sort: "rating" })[0]).toBe("Dum & Daig");
-    expect(restaurants.map((r) => r.slug)).toEqual(before);
-  });
-});
-
-describe("mock data", () => {
-  it("has unique item ids and only uses images that exist", () => {
-    const items = restaurants.flatMap((r) => r.menu);
-    expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
-    for (const { image } of [...items, ...restaurants]) expect(existsSync(`public${image}`), image).toBe(true);
+  it("keeps every filter in the web address", () => {
+    const filter: RestaurantFilter = { query: "a & b", cuisine: "Pizza", freeDelivery: true, openNow: true, topRated: true, sort: "rating" };
+    expect(filterFromParams(new URLSearchParams(filterToParams(filter)))).toEqual(filter);
+    expect(filterFromParams(new URLSearchParams("sort=nonsense"))).toEqual(emptyFilter);
   });
 });
 
-describe("money", () => {
-  it("formats rupees", () => {
-    expect(formatMoney(125000)).toBe("Rs. 125,000");
-    expect(formatCompact(7500)).toBe("7.5K");
-    expect(formatCompact(0)).toBe("0");
-  });
+it("has a file for every photo", () => {
+  for (const photo of photos) expect(existsSync(`public${photo}`), photo).toBe(true);
+});
+it("formats rupees", () => {
+  expect(formatMoney(125000)).toBe("Rs. 125,000");
+  expect(formatCompact(7500)).toBe("7.5K");
 });

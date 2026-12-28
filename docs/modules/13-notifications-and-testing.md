@@ -1,6 +1,6 @@
 # Module 13: Notifications, reviews and testing
 
-**Status:** Planned
+**Status:** Done (28 December 2026)
 
 ## Goal
 
@@ -8,34 +8,50 @@ Tell people what changed, collect reviews and test the whole product.
 
 ## Screens
 
-- Notification list in each panel
-- Review form after delivery
+- `/notifications` with an unread count in every panel
+- Review form on a delivered order
 
 ## Data
 
 - Notification, Review
 
-## API
+## Server functions
 
-- Read and mark notifications
-- Create a review
+- `notify`, `markAllRead`, `reviewOrder`
 
 ## Rules
 
-- A notification is saved in the same transaction as its event
-- One review per delivered order
+- A notification is saved together with its event
+- One review for each delivered order
+- The restaurant and rider ratings change in the same step
 
 ## Security
 
-- Users only read their own notifications
-- Full review of roles, addresses and locations
+- People only read their own notifications
+- Only the customer of a delivered order can review it
 
 ## Acceptance checklist
 
-- [ ] One order passes through customer, restaurant, rider and admin in a browser test
-- [ ] Only the customer of a delivered order can review it
-- [ ] Keyboard and contrast checks pass
+- [x] One order passes through customer, restaurant, rider and admin in a browser test
+- [x] A second review is refused
+- [ ] A full keyboard, contrast and screen reader check
 
 ## Test results
 
-Not built yet.
+Run on 28 December 2026 on Windows 10 with Chrome and local PostgreSQL.
+
+| Check | Result |
+|---|---|
+| ESLint | Pass |
+| TypeScript | Pass |
+| Unit tests | 18 of 18 pass |
+| Integration tests | 23 of 23 pass |
+| Production build | Pass |
+| Browser tests | 44 of 44 pass, in two runs (41, then 3 new ones) |
+| Fresh copy, following the README | Pass: install, tables, sample data, first admin, site, sign-in |
+
+Not tested: Firefox, Safari, real phones and screen readers.
+
+## Known limits
+
+- Notifications appear inside the site only. There are no emails, SMS or push messages

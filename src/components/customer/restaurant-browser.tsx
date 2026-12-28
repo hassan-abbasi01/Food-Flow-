@@ -4,11 +4,10 @@ import { Search } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { filterRestaurants, type RestaurantFilter, type SortKey } from "@/lib/restaurant-filter";
+import { emptyFilter, filterRestaurants, filterToParams, type RestaurantFilter, type SortKey } from "@/lib/restaurant-filter";
 import type { RestaurantSummary } from "@/lib/types";
 import { RestaurantCard } from "./restaurant-card";
 
-const emptyFilter: RestaurantFilter = { query: "", cuisine: null, freeDelivery: false, openNow: false, sort: "recommended" };
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: string }) {
   return (
@@ -23,9 +22,15 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   );
 }
 
-export function RestaurantBrowser({ restaurants, initial }: { restaurants: RestaurantSummary[]; initial: Partial<RestaurantFilter> }) {
-  const [filter, setFilter] = useState<RestaurantFilter>({ ...emptyFilter, ...initial });
-  const change = (part: Partial<RestaurantFilter>) => setFilter((old) => ({ ...old, ...part }));
+export function RestaurantBrowser({ restaurants, initial }: { restaurants: RestaurantSummary[]; initial: RestaurantFilter }) {
+  const [filter, setFilter] = useState(initial);
+  function apply(next: RestaurantFilter) {
+    setFilter(next);
+    // Updates the address without asking the server again.
+    const params = filterToParams(next);
+    window.history.replaceState(null, "", params ? `/restaurants?${params}` : "/restaurants");
+  }
+  const change = (part: Partial<RestaurantFilter>) => apply({ ...filter, ...part });
   const cuisines = [...new Set(restaurants.flatMap((r) => r.cuisines))].sort();
   const results = filterRestaurants(restaurants, filter);
 
@@ -49,13 +54,13 @@ export function RestaurantBrowser({ restaurants, initial }: { restaurants: Resta
             <option value="recommended">Recommended</option>
             <option value="rating">Highest rated</option>
             <option value="fastest">Fastest</option>
-            <option value="fee">Lowest delivery fee</option>
           </select>
         </label>
       </div>
       <div className="-mx-4 mt-4 flex gap-2 scrollbar-none overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filters">
         <Chip active={filter.openNow} onClick={() => change({ openNow: !filter.openNow })}>Open now</Chip>
         <Chip active={filter.freeDelivery} onClick={() => change({ freeDelivery: !filter.freeDelivery })}>Free delivery</Chip>
+        <Chip active={filter.topRated} onClick={() => change({ topRated: !filter.topRated })}>Rated 4.5 or more</Chip>
         <span className="mx-1 w-px shrink-0 bg-line" />
         {cuisines.map((cuisine) => (
           <Chip key={cuisine} active={filter.cuisine === cuisine} onClick={() => change({ cuisine: filter.cuisine === cuisine ? null : cuisine })}>{cuisine}</Chip>
@@ -70,7 +75,7 @@ export function RestaurantBrowser({ restaurants, initial }: { restaurants: Resta
         <div className="mt-4 rounded-3xl bg-white px-6 py-16 text-center shadow-card">
           <h2 className="text-xl font-bold">No restaurants match</h2>
           <p className="mt-2 text-ink-soft">Try a shorter search or remove a filter.</p>
-          <Button className="mt-6" variant="outline" onClick={() => setFilter(emptyFilter)}>Clear filters</Button>
+          <Button className="mt-6" variant="outline" onClick={() => apply(emptyFilter)}>Clear filters</Button>
         </div>
       )}
     </>

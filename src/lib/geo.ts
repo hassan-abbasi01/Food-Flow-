@@ -1,6 +1,7 @@
 import type { LatLng } from "./types";
 
-const EARTH_RADIUS_M = 6_371_000;
+export const ISLAMABAD: LatLng = [33.6995, 73.0363];
+const METRES_PER_DEGREE = 111_195;
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
 
 /** Straight-line distance between two points in metres (Haversine formula). */
@@ -10,32 +11,28 @@ export function distanceMetres([lat1, lng1]: LatLng, [lat2, lng2]: LatLng): numb
   const a =
     Math.sin(dLat / 2) ** 2 +
     Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(a));
+  return 2 * 6_371_000 * Math.asin(Math.sqrt(a));
 }
 
 export function routeLength(route: LatLng[]): number {
   return route.slice(1).reduce((sum, point, i) => sum + distanceMetres(route[i], point), 0);
 }
 
-/** Splits a route at a travelled distance: where the rider is, and the road still ahead. */
-export function splitRoute(route: LatLng[], travelled: number) {
-  if (route.length === 0) throw new Error("A route needs at least one point");
-  let left = Math.max(0, travelled);
+/** Finds the closest place on the route to a position, and the road still ahead of it. */
+export function followRoute(route: LatLng[], position: LatLng) {
+  const lngScale = Math.cos(toRadians(position[0]));
+  let best = { gap: Infinity, index: 0, point: route[0] };
   for (let i = 0; i < route.length - 1; i++) {
-    const [from, to] = [route[i], route[i + 1]];
-    const step = distanceMetres(from, to);
-    if (left < step) {
-      const t = left / step;
-      const position: LatLng = [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
-      return { position, ahead: [position, ...route.slice(i + 1)] };
-    }
-    left -= step;
+    const [a, b] = [route[i], route[i + 1]];
+    const abx = (b[1] - a[1]) * lngScale;
+    const aby = b[0] - a[0];
+    const apx = (position[1] - a[1]) * lngScale;
+    const apy = position[0] - a[0];
+    const lengthSquared = abx * abx + aby * aby;
+    const t = lengthSquared === 0 ? 0 : Math.min(1, Math.max(0, (apx * abx + apy * aby) / lengthSquared));
+    const gap = Math.hypot(apx - t * abx, apy - t * aby) * METRES_PER_DEGREE;
+    if (gap < best.gap) best = { gap, index: i, point: [a[0] + aby * t, a[1] + (b[1] - a[1]) * t] };
   }
-  const position = route[route.length - 1];
-  return { position, ahead: [position] };
-}
-
-/** Whole minutes to cover a distance. Always an estimate, never a promise. */
-export function estimateMinutes(metres: number, speedKmh: number): number {
-  return Math.ceil(metres / ((speedKmh * 1000) / 60));
+  const ahead = [best.point, ...route.slice(best.index + 1)];
+  return { ahead, metresLeft: routeLength(ahead), metresOff: best.gap };
 }

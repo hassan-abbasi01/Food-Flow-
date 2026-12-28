@@ -1,72 +1,47 @@
-# Module 1: Setup and premium UI
+# Module 1: Setup and UI
 
 **Status:** Done (28 December 2026)
 
 ## Goal
 
-Create the project and build all nine main screens with sample data.
+Create the project, the design system and the main screens of all four panels.
 
 ## Screens
 
-| Address | Screen |
-|---|---|
-| `/` | Home |
-| `/restaurants` | Restaurant list with search, filters and sorting |
-| `/restaurants/[slug]` | Menu, reviews, about, cart |
-| `/cart` | Cart |
-| `/checkout` | Address, payment choice, summary |
-| `/orders/FF12345` | Order tracking |
-| `/rider` | Rider delivery screen |
-| `/owner` | Restaurant dashboard |
-| `/admin` | Super admin dashboard |
+- Customer: `/`, `/restaurants`, `/restaurants/[slug]`, `/cart`, `/checkout`, `/orders/[id]`
+- Panels: `/owner`, `/rider`, `/admin`
 
 ## Data
 
-- Sample data in `src/mocks`, read only through `src/server/data`.
-- Money is a whole number of rupees.
+- Module 1 used sample data. Module 4 replaced it with the database
 
-## API
+## Server functions
 
-None in this module.
+- None
 
 ## Rules
 
-- One cart holds food from one restaurant.
-- Simulated movement always shows a "Demo mode" label.
-- Arrival time is always called an estimate.
-- Online payment can be selected but blocks the next step, because no provider is connected.
-- Features without a backend say which module they arrive in.
+- Red, white and charcoal design with an original logo
+- Animations respect the reduced-motion setting
+- Every page works at 375, 768 and 1440 px
 
 ## Security
 
-- No accounts, personal data or secrets exist yet.
-- The panels are open to everyone until Module 5, so the site must not be used with real data.
+- No company names, logos or copyrighted artwork
+- Photos have a free licence. See [image credits](../image-credits.md)
 
 ## Acceptance checklist
 
-- [x] All nine screens open and return 404 for unknown restaurants and orders
 - [x] No sideways scrolling at 375, 768 and 1440 px
 - [x] No browser console errors and no broken images
-- [x] Totals update when the cart changes
-- [x] Charts can be read with the keyboard and as a table
-- [x] Animations respect the reduced-motion setting
+- [x] Unknown pages, restaurants and orders return 404
 
-## Test results
+## Tests
 
-| Check | Result |
-|---|---|
-| ESLint | Pass |
-| TypeScript | Pass |
-| Unit tests | 15 of 15 pass |
-| Production build | Pass |
-| Browser tests (Chrome) | 21 of 21 pass |
-| `npm run dev` | Starts, home page returns 200 |
+- `tests/e2e/screens.spec.ts` opens the main pages of every panel at three widths
 
-**Found and fixed:** the search form reloaded the whole page, which lost typed text and reset the cart. It now uses the Next.js `Form` component, and a browser test covers it.
-
-**Not tested:** Firefox, Safari, real phones and a screen reader. The reduced-motion setting is in the CSS but has no automatic test.
+Totals for the whole project are in [Module 13](13-notifications-and-testing.md).
 
 ## Known limits
 
-- The cart returns to the sample items after a page refresh. Module 3 saves it.
-- The sample order always shows the same items, whatever is in the cart.
+- Not tested in Firefox, Safari, on a real phone or with a screen reader

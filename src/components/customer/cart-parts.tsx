@@ -12,13 +12,14 @@ export function CartLines() {
   return (
     <ul className="divide-y divide-line">
       {cart.lines.map((line) => (
-        <li key={line.id} className="flex items-center gap-3 py-4 first:pt-0">
+        <li key={line.key} className="flex items-center gap-3 py-4 first:pt-0">
           <Image src={line.image} alt="" width={64} height={64} className="size-16 rounded-xl object-cover" />
           <div className="min-w-0 flex-1">
             <p className="leading-tight font-semibold">{line.name}</p>
+            {line.options.length > 0 && <p className="mt-0.5 text-xs text-ink-soft">{line.options.map((o) => o.name).join(", ")}</p>}
             <p className="mt-1 text-sm text-ink-soft">{formatMoney(line.price)}</p>
           </div>
-          <QuantityStepper name={line.name} quantity={line.quantity} onChange={(quantity) => setQuantity(line.id, quantity)} />
+          <QuantityStepper name={line.name} quantity={line.quantity} onChange={(quantity) => setQuantity(line.key, quantity)} />
         </li>
       ))}
     </ul>

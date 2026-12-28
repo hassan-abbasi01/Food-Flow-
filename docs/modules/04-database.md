@@ -1,42 +1,50 @@
-# Module 4: Neon and Prisma
+# Module 4: Database
 
-**Status:** Planned
+**Status:** Done on local PostgreSQL (28 December 2026). Not yet run on Neon, because no connection address was available
 
 ## Goal
 
-Replace mock data with a real PostgreSQL database.
+Keep all data in a real PostgreSQL database.
 
 ## Screens
 
-- No new screens. Browsing pages read the database
+- No new screens. Every page reads the database
 
 ## Data
 
-- All 17 models: User, Restaurant, RestaurantStaff, MenuCategory, MenuItem, Cart, CartItem, Address, Order, OrderItem, OrderStatusHistory, Payment, RiderProfile, RiderAssignment, RiderLocation, Notification, Review
-- Also option groups, options, platform settings and the Better Auth tables
+- The 17 models of the specification, plus option groups, options, platform settings, the admin record and the Better Auth tables
 - Money is a whole number of rupees
 
-## API
+## Server functions
 
-- None. Only `src/server/data` changes
+- `npm run db:migrate`, `npm run db:seed`, `npm run db:admin`
 
 ## Rules
 
-- `prisma`, `@prisma/client` and `@prisma/adapter-pg` stay on 7.10.1, the newest major version Better Auth supports
-- Partial unique indexes allow one active rider per order and one active order per rider
-- The app uses the pooled Neon address; migrations use the direct one
+- Prisma stays on 7.10.1, because Better Auth does not support version 8 yet
+- Partial unique indexes allow one open rider job per order and per rider
+- A check makes sure that total = subtotal + delivery fee
+- Neon: the site uses the pooled address and migrations use the direct one
 
 ## Security
 
-- Connection strings live in `.env`, which Git ignores
-- Tests only ever use the separate test database
+- Connection addresses live in `.env`, which Git ignores
+- Tests stop if the test database is the same as the real one
+- The seed refuses to run in production
 
 ## Acceptance checklist
 
-- [ ] Migrations run on an empty database
-- [ ] The seed can run twice without duplicates
-- [ ] No page imports from `src/mocks`
+- [x] Migrations run on an empty database
+- [x] The seed can run twice without duplicates
+- [x] No sample data is left in the page code
+- [ ] Migrations and the site run on Neon
 
-## Test results
+## Tests
 
-Not built yet.
+- The integration and browser tests use a real PostgreSQL test database
+
+Totals for the whole project are in [Module 13](13-notifications-and-testing.md).
+
+## Known limits
+
+- The local database is for development only

@@ -26,13 +26,3 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
     </Badge>
   );
 }
-
-/** Shown wherever the data or movement is not real yet. */
-export function DemoBadge({ children = "Demo mode" }: { children?: ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-white">
-      <span className="size-1.5 rounded-full bg-amber-400" />
-      {children}
-    </span>
-  );
-}

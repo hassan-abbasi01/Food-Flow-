@@ -1,6 +1,6 @@
 # Module 2: Restaurant browsing
 
-**Status:** Planned
+**Status:** Done (28 December 2026)
 
 ## Goal
 
@@ -8,34 +8,40 @@ Customers find a restaurant and choose exactly what they want to eat.
 
 ## Screens
 
-- `/restaurants`: search, cuisine, rating, delivery fee and open-now filters kept in the web address
-- `/restaurants/[slug]`: item window with options, for example size and extras
+- `/restaurants`: search, cuisine, rating, free delivery, open now and sorting
+- `/restaurants/[slug]`: menu, reviews, about, and a window for sizes and extras
 
 ## Data
 
-- Option groups and options are added to the menu item type
-- Mock data only
+- Restaurant, MenuCategory, MenuItem, OptionGroup, Option
 
-## API
+## Server functions
 
-- None. Pages read through `src/server/data`
+- `src/server/data/restaurants.ts` reads restaurants and menus
+- `src/lib/restaurant-filter.ts` filters and builds the web address
 
 ## Rules
 
-- An option group can be required or optional, with a minimum and maximum number of choices
-- An item price is its base price plus the chosen options
+- Filters are kept in the web address, so a link can be shared
+- An option group has a minimum and maximum number of choices
+- Item price is the base price plus the chosen options
 - Sold-out items and closed restaurants cannot be ordered
 
 ## Security
 
-- Text from the web address is checked before use
+- Values from the web address are checked before use
+- Only approved restaurants are shown
 
 ## Acceptance checklist
 
-- [ ] A shared filter link opens with the same filters
-- [ ] A required option blocks Add until it is chosen
-- [ ] The displayed price changes with the options
+- [x] Filters stay after a refresh or in a shared link
+- [x] A required option blocks the Add button until it is chosen
+- [x] The price changes with the options
+- [x] A closed restaurant takes no orders
 
-## Test results
+## Tests
 
-Not built yet.
+- `tests/unit/restaurants.test.ts`
+- `tests/e2e/features.spec.ts`: search and filters, item with sizes, closed restaurant
+
+Totals for the whole project are in [Module 13](13-notifications-and-testing.md).

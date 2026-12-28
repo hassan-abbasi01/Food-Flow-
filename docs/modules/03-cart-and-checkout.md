@@ -1,42 +1,52 @@
 # Module 3: Cart and checkout
 
-**Status:** Planned
+**Status:** Done (28 December 2026)
 
 ## Goal
 
-The cart survives a page refresh, and checkout collects a complete, valid address.
+The cart survives a refresh, and checkout uses a complete address with a map pin.
 
 ## Screens
 
 - `/cart`
-- `/checkout`: address form with a map pin, note, payment choice
+- `/checkout`: address, note, payment choice, totals
+- `/account`: saved addresses
 
 ## Data
 
-- Cart in browser storage, with a version number
-- Address: label, line, area, city, phone, latitude, longitude
+- Cart and CartItem for signed-in customers
+- Browser storage for visitors
+- Address with latitude and longitude
 
-## API
+## Server functions
 
-- None yet
+- `quoteCart` returns current prices
+- `saveCart` and `loadCart`
+- `saveAddress` and `deleteAddress`
 
 ## Rules
 
-- One cart holds food from one restaurant
+- One cart holds food from one restaurant. The site asks before replacing it
 - The same item with different options is a separate line
-- The map pin sets the coordinates, so no paid address search is needed
+- The customer places the map pin, so no paid address search is needed
+- Up to 10 saved addresses
 
 ## Security
 
-- Saved carts are validated with Zod, because browser storage can be edited
-- Totals shown here are for display only
+- Browser storage is checked with Zod, because people can edit it
+- The totals on screen come from the server
+- People can only read and change their own addresses
 
 ## Acceptance checklist
 
-- [ ] Refresh keeps the cart
-- [ ] Damaged cart data is ignored safely
-- [ ] Form errors appear beside the field and are read by screen readers
+- [x] A refresh keeps the cart
+- [x] Damaged cart data is ignored
+- [x] A wrong phone number or a missing pin shows a clear message
 
-## Test results
+## Tests
 
-Not built yet.
+- `tests/unit/cart.test.ts`
+- `tests/e2e/features.spec.ts`: address form, second restaurant
+- `tests/e2e/safety.spec.ts`: damaged cart
+
+Totals for the whole project are in [Module 13](13-notifications-and-testing.md).

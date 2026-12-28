@@ -1,6 +1,6 @@
 # Module 7: Restaurant panel
 
-**Status:** Planned
+**Status:** Done (28 December 2026)
 
 ## Goal
 
@@ -8,34 +8,44 @@ Owners run their menu and kitchen.
 
 ## Screens
 
-- `/owner`, `/owner/menu`, `/owner/orders`, `/owner/analytics`, `/owner/settings`
+- `/owner`: kitchen board
+- `/owner/orders`, `/owner/menu`, `/owner/analytics`, `/owner/settings`
 
 ## Data
 
-- RestaurantStaff links a user to a restaurant
-- MenuCategory, MenuItem, option groups
+- RestaurantStaff links a person to a restaurant
 
-## API
+## Server functions
 
-- Menu create, edit, hide
-- Accept, reject, prepare, mark ready
+- `advanceOrder`, `rejectOrder`
+- `saveMenuItem`, `updateMenuItem`, `saveRestaurantSettings`
 
 ## Rules
 
 - Rejecting an order needs a reason
-- Items with past orders are hidden, never deleted
-- New orders appear by polling
+- Removed items are hidden, not deleted, because old orders point to them
+- The kitchen board refreshes every 8 seconds
 
 ## Security
 
-- Every action checks that the user works at that restaurant
+- Every function finds the restaurant from the signed-in person, never from the request
 
 ## Acceptance checklist
 
-- [ ] An owner cannot read or edit another restaurant
-- [ ] Switching an item off removes it from the customer menu
-- [ ] Analytics match the order table
+- [x] An owner cannot change another restaurant's order
+- [x] A sold-out item cannot be ordered
+- [x] New orders appear without a refresh
+- [ ] An automatic test compares the analytics with the order table
 
-## Test results
+## Tests
 
-Not built yet.
+- `tests/integration/orders.test.ts`
+- `tests/e2e/features.spec.ts`: new item and sold out
+- `tests/e2e/order.spec.ts`
+
+Totals for the whole project are in [Module 13](13-notifications-and-testing.md).
+
+## Known limits
+
+- Photos are chosen from a built-in library. There is no upload
+- One restaurant per owner account

@@ -1,41 +1,46 @@
 # Module 11: Payments
 
-**Status:** Planned
+**Status:** Cash on delivery is done. Online payment is off until a provider is chosen
 
 ## Goal
 
-Cash on delivery works completely, and online payment is ready for a real provider.
+Cash works completely, and the code is ready for a real online provider.
 
 ## Screens
 
-- Payment choice in `/checkout`
-- Cash status in `/admin`
+- Payment choice on `/checkout`
+- `/admin/payments`
 
 ## Data
 
-- Payment status: COD_PENDING, COLLECTED, FAILED, REFUND_PENDING, REFUNDED, CANCELLED
+- Cash: COD_PENDING, COLLECTED, FAILED, CANCELLED
+- Online, for later: ONLINE_PENDING, PAID, REFUND_PENDING, REFUNDED
 
-## API
+## Server functions
 
-- `PaymentProvider` interface
-- Webhook route, switched off until a provider exists
+- `syncPayment` keeps the payment in step with the order
+- `PaymentProvider` describes what a provider must offer
+- `POST /api/payments/webhook` answers 503 while no provider exists
 
 ## Rules
 
-- Cash becomes COLLECTED in the same transaction as DELIVERED
-- Online payment stays off without real sandbox keys
-- An online payment is only trusted after a verified webhook
+- Cash becomes COLLECTED in the same step as DELIVERED
+- The site never says that an online payment succeeded
 
 ## Security
 
-- Card details never reach our server
-- Webhook signatures are checked and repeated events are ignored
+- Card details never reach this server
+- A future webhook must check the provider's signature before anything changes
 
 ## Acceptance checklist
 
-- [ ] Delivery and collection never disagree
-- [ ] No code path can mark an online payment as paid without a provider
+- [x] The order and its cash status always agree
+- [x] Online payment is refused by the server
+- [ ] A real provider with test keys
 
-## Test results
+## Tests
 
-Not built yet.
+- `tests/integration/orders.test.ts` and `delivery.test.ts`
+- `tests/e2e/features.spec.ts`: the webhook answers 503
+
+Totals for the whole project are in [Module 13](13-notifications-and-testing.md).

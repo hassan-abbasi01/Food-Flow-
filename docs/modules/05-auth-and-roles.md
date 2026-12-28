@@ -1,6 +1,6 @@
-# Module 5: Authentication and roles
+# Module 5: Sign-in and roles
 
-**Status:** Planned
+**Status:** Done (28 December 2026)
 
 ## Goal
 
@@ -8,35 +8,47 @@ People sign in, and each person can only open their own panel.
 
 ## Screens
 
-- `/sign-in`, `/sign-up`, `/account`
-- Rider and restaurant application forms
+- `/sign-up`, `/sign-in`, `/account`
+- `/partner`: apply as a rider or a restaurant
 
 ## Data
 
-- User role: CUSTOMER, RESTAURANT_OWNER, RIDER, ADMIN
-- Application status: PENDING, APPROVED, REJECTED, SUSPENDED
+- Roles: CUSTOMER, RESTAURANT_OWNER, RIDER, ADMIN
+- Application: PENDING, APPROVED, REJECTED, SUSPENDED
 
-## API
+## Server functions
 
-- Better Auth handler at `/api/auth/[...all]`
+- Better Auth at `/api/auth/[...all]`
+- `applyAsRider`, `applyAsRestaurant`
+- `requirePageRole` for pages, `requireRole` for services
 
 ## Rules
 
 - Public sign-up always creates a CUSTOMER
-- Approval changes the role
-- Admins are created by the seed script only
+- The role changes only when an admin approves
+- Admins are created only from the command line
 
 ## Security
 
-- Every server function checks the session and the role; hiding a link is not security
-- Sign-in attempts are rate limited
+- Passwords are hashed by Better Auth
+- The role is read from the database on every request
+- Sign-in is limited to 10 tries a minute and sign-up to 5
+- Suspending a person ends their sessions at once
 
 ## Acceptance checklist
 
-- [ ] Each role is refused by the other three panels
-- [ ] A role sent in the sign-up request is ignored
-- [ ] Sign out ends the session
+- [x] Visitors are sent to sign in, and other roles to their own panel
+- [x] A role sent in the sign-up request is ignored
+- [x] Sign out ends the session, even for a copied cookie
 
-## Test results
+## Tests
 
-Not built yet.
+- `tests/e2e/features.spec.ts`: sign-up, application, roles
+- `tests/e2e/safety.spec.ts`: sign out
+- `tests/integration/delivery.test.ts`: approval and suspension
+
+Totals for the whole project are in [Module 13](13-notifications-and-testing.md).
+
+## Known limits
+
+- No password reset and no email verification, because no email service is connected

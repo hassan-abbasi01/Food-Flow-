@@ -1,6 +1,6 @@
 # Module 6: Order lifecycle
 
-**Status:** Planned
+**Status:** Done (28 December 2026)
 
 ## Goal
 
@@ -9,39 +9,43 @@ Create real orders and move them safely from placed to delivered.
 ## Screens
 
 - `/checkout` places the order
-- `/orders` history and `/orders/[id]`
+- `/orders` and `/orders/[id]`
 
 ## Data
 
 - Order, OrderItem, OrderStatusHistory, Payment
-- OrderItem copies the name, price and options at the time of the order
+- OrderItem copies the name, price and options, so later menu changes never alter old orders
 
-## API
+## Server functions
 
-- Create order
-- Cancel order
-- Read order
+- `placeOrder`, `cancelMyOrder`
+- `changeStatus` is the only function that changes a status
 
 ## Rules
 
 - PENDING, ACCEPTED, PREPARING, READY_FOR_PICKUP, PICKED_UP, OUT_FOR_DELIVERY, DELIVERED
-- Side exits: REJECTED, CANCELLED, DELIVERY_FAILED
+- Other endings: REJECTED, CANCELLED, DELIVERY_FAILED
 - `src/lib/order-state.ts` lists who may make each change
-- Each change and its history row are saved in one transaction
+- The status, history, payment and notification are saved together or not at all
+- A customer can cancel only before the restaurant accepts
 
 ## Security
 
-- The server calculates every price again
+- Every price is calculated again on the server
 - A unique key per checkout stops duplicate orders
 - Customers can only read their own orders
 
 ## Acceptance checklist
 
-- [ ] A changed price in the request has no effect
-- [ ] A double click creates one order
-- [ ] Invalid status changes are refused
-- [ ] Another customer's order returns 404
+- [x] A changed total is refused
+- [x] Five requests at the same moment create one order
+- [x] Skipped or repeated steps are refused
+- [x] Another customer's order is not found
 
-## Test results
+## Tests
 
-Not built yet.
+- `tests/unit/rules.test.ts`
+- `tests/integration/orders.test.ts`
+- `tests/e2e/order.spec.ts`: double click on Place order
+
+Totals for the whole project are in [Module 13](13-notifications-and-testing.md).

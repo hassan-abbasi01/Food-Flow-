@@ -1,6 +1,6 @@
 # Module 8: Rider panel
 
-**Status:** Planned
+**Status:** Done (28 December 2026)
 
 ## Goal
 
@@ -8,36 +8,42 @@ Riders accept work and complete deliveries from a phone.
 
 ## Screens
 
-- `/rider`, `/rider/history`, `/rider/earnings`, `/rider/profile`
+- `/rider`: request or active delivery
+- `/rider/history`: jobs and earnings
+- `/rider/profile`
 
 ## Data
 
-- RiderProfile: vehicle, plate, approval, online state
+- RiderProfile: vehicle, plate, approval, online
 - RiderAssignment
 
-## API
+## Server functions
 
-- Go online or offline
-- Accept or reject an offer
-- Arrive, pick up, start, deliver, report failure
+- `setOnline`, `acceptOffer`, `rejectOffer`
+- `arriveAtRestaurant`, `confirmPickup`, `startDelivery`, `confirmDelivery`, `reportFailure`
 
 ## Rules
 
 - Only approved riders can go online
-- A rider with an active order cannot go offline
+- A rider with an active delivery cannot go offline
 - A failed delivery needs a reason
+- Pay per delivery is fixed when the order is placed
 
 ## Security
 
-- Each action checks that the assignment belongs to this rider
-- The customer's address and phone are hidden after the delivery ends
+- Every step checks that the job belongs to this rider
+- Before accepting, the rider sees only the area
+- After the job, the address and phone number are hidden again
 
 ## Acceptance checklist
 
-- [ ] A full delivery works on a 375 px screen
-- [ ] Earnings equal the sum of finished deliveries
-- [ ] Another rider's order cannot be changed
+- [x] A full delivery works on a 375 px screen
+- [x] Another rider cannot touch the job
+- [x] The rider is paid when the delivery is confirmed
 
-## Test results
+## Tests
 
-Not built yet.
+- `tests/integration/delivery.test.ts`
+- `tests/e2e/order.spec.ts` at phone size
+
+Totals for the whole project are in [Module 13](13-notifications-and-testing.md).

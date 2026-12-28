@@ -7,7 +7,8 @@ type Point = { label: string; value: number };
 
 /** Rounds the top of the axis up to a clean number. */
 function niceMax(value: number) {
-  const step = 10 ** Math.floor(Math.log10(value)) / 2;
+  if (value <= 4) return 4;
+  const step = Math.max(2, 10 ** Math.floor(Math.log10(value)));
   return Math.ceil((value * 1.05) / step) * step;
 }
 

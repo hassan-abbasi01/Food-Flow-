@@ -1,39 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { cartReducer, cartTotals, emptyCart, MAX_QUANTITY, type Cart } from "@/lib/cart";
-import { restaurants } from "@/mocks/restaurants";
+import { cartReducer, cartTotals, emptyCart, lineKey, MAX_QUANTITY, toRequest, type Cart, type CartLine } from "@/lib/cart";
 
-const [house, palace] = restaurants;
-const [burger, cheese] = house.menu;
-const add = (cart: Cart, restaurant = house, item = burger) => cartReducer(cart, { type: "add", restaurant, item });
+const house = { id: "r1", slug: "house", name: "House", deliveryFee: 80 };
+const palace = { id: "r2", slug: "palace", name: "Palace", deliveryFee: 0 };
+const line = (itemId: string, price: number, optionIds: string[] = []): CartLine => ({ key: lineKey(itemId, optionIds), itemId, name: itemId, image: "/images/pizza.jpg", price, options: optionIds.map((id) => ({ id, name: id })), quantity: 1 });
+const add = (cart: Cart, l: CartLine, restaurant = house) => cartReducer(cart, { type: "add", restaurant, line: l });
 
 describe("cart", () => {
-  it("adds the same item as one line with a higher quantity", () => {
-    const cart = add(add(emptyCart));
-    expect(cart.lines).toHaveLength(1);
-    expect(cart.lines[0].quantity).toBe(2);
+  it("joins the same item, and separates different options", () => {
+    const cart = add(add(add(emptyCart, line("a", 450)), line("a", 450)), line("a", 510, ["cheese"]));
+    expect(cart.lines.map((l) => l.quantity)).toEqual([2, 1]);
+    expect(lineKey("a", ["x", "y"])).toBe(lineKey("a", ["y", "x"]));
   });
-
-  it("calculates subtotal, delivery fee and total", () => {
-    const cart = add(add(add(emptyCart)), house, cheese);
-    expect(cartTotals(cart)).toEqual({ subtotal: 1420, itemCount: 3, deliveryFee: 80, total: 1500 });
+  it("calculates totals and sends no prices to the server", () => {
+    const cart = add(add(emptyCart, line("a", 450)), line("b", 520, ["o"]));
+    expect(cartTotals(cart)).toEqual({ subtotal: 970, itemCount: 2, deliveryFee: 80, total: 1050 });
+    expect(toRequest(cart)[1]).toEqual({ itemId: "b", quantity: 1, optionIds: ["o"] });
   });
-
-  it("refuses food from a second restaurant until the cart is replaced", () => {
-    const cart = add(emptyCart);
-    expect(add(cart, palace, palace.menu[0])).toBe(cart);
-    const replaced = cartReducer(cart, { type: "replace", restaurant: palace, item: palace.menu[0] });
-    expect(replaced.restaurant?.slug).toBe("pizza-palace");
-    expect(replaced.lines).toHaveLength(1);
+  it("refuses a second restaurant until the cart is replaced", () => {
+    const cart = add(emptyCart, line("a", 450));
+    expect(add(cart, line("p", 1), palace)).toBe(cart);
+    expect(cartReducer(cart, { type: "replace", restaurant: palace, line: line("p", 1) }).restaurant?.id).toBe("r2");
   });
-
-  it("removes a line at zero and charges no delivery fee for an empty cart", () => {
-    const cart = cartReducer(add(emptyCart), { type: "setQuantity", id: burger.id, quantity: 0 });
-    expect(cart).toEqual(emptyCart);
-    expect(cartTotals(cart).total).toBe(0);
-  });
-
-  it("limits the quantity", () => {
-    const cart = cartReducer(add(emptyCart), { type: "setQuantity", id: burger.id, quantity: 999 });
-    expect(cart.lines[0].quantity).toBe(MAX_QUANTITY);
+  it("limits quantity, removes at zero and charges nothing when empty", () => {
+    const cart = add(emptyCart, line("a", 450));
+    expect(cartReducer(cart, { type: "setQuantity", key: "a", quantity: 999 }).lines[0].quantity).toBe(MAX_QUANTITY);
+    const empty = cartReducer(cart, { type: "setQuantity", key: "a", quantity: 0 });
+    expect(empty).toEqual(emptyCart);
+    expect(cartTotals(empty).total).toBe(0);
   });
 });

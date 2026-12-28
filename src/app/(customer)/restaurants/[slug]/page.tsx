@@ -29,7 +29,7 @@ export default async function RestaurantPage({ params }: Props) {
           </div>
           <p className="mt-2 text-lg text-white/85">{restaurant.tagline}</p>
           <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_svg]:size-4">
-            <li><Star className="fill-amber-400 text-amber-400" aria-hidden="true" />{restaurant.rating} ({restaurant.reviewCount.toLocaleString("en-PK")} reviews)</li>
+            <li><Star className="fill-amber-400 text-amber-400" aria-hidden="true" />{restaurant.rating === null ? "New restaurant" : `${restaurant.rating} (${restaurant.reviewCount} ${restaurant.reviewCount === 1 ? "review" : "reviews"})`}</li>
             <li><Clock aria-hidden="true" />{restaurant.etaMinutes[0]} to {restaurant.etaMinutes[1]} min</li>
             <li><MapPin aria-hidden="true" />{restaurant.area}</li>
           </ul>

@@ -1,48 +1,41 @@
 import type { Metadata } from "next";
-import { Logo } from "@/components/brand/logo";
-import { RiderAvatar } from "@/components/brand/rider-avatar";
-import { RiderConsole } from "@/components/rider/rider-console";
-import { DemoBadge } from "@/components/ui/badge";
-import { formatMoney } from "@/lib/money";
-import { getRiderDashboard } from "@/server/data/dashboards";
-import { getActiveDelivery } from "@/server/data/orders";
+import { OnlineSwitch } from "@/components/rider/online-switch";
+import { ActiveDelivery, OfferCard } from "@/components/rider/rider-console";
+import { ShareLocation } from "@/components/rider/share-location";
+import { AutoRefresh } from "@/components/ui/auto-refresh";
+import { EmptyState } from "@/components/ui/field";
+import { getRiderHome } from "@/server/services/riders";
+import { getLiveDelivery } from "@/server/services/tracking";
+import { requirePageRole } from "@/server/session";
 
 export const metadata: Metadata = { title: "Rider" };
 
 export default async function RiderPage() {
-  const [{ today, recent }, order] = await Promise.all([getRiderDashboard(), getActiveDelivery()]);
-  const stats = [["Earned today", formatMoney(today.earnings)], ["Deliveries", String(today.deliveries)], ["Time online", today.onlineHours]];
+  const user = await requirePageRole("/rider", "RIDER");
+  const { rider, assignment } = await getRiderHome(user);
+  const delivering = assignment?.status === "ACCEPTED";
+  const live = delivering ? await getLiveDelivery(assignment.id) : null;
 
   return (
-    <div className="min-h-dvh pb-10">
-      <header className="bg-char text-white">
-        <div className="mx-auto max-w-6xl px-4 pt-4 pb-7 sm:px-6">
-          <div className="flex items-center justify-between"><Logo inverted /><DemoBadge>Sample data</DemoBadge></div>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-6">
-            <div className="flex items-center gap-4">
-              <RiderAvatar className="size-14 shrink-0" />
-              <div><h1 className="text-2xl font-bold">{order.rider.name}</h1><p className="text-sm text-white/70">{order.rider.vehicle}, {order.rider.plate}</p></div>
-            </div>
-            <dl className="flex w-full justify-between gap-6 sm:w-auto sm:gap-10">
-              {stats.map(([label, value]) => <div key={label} className="flex flex-col-reverse"><dt className="text-xs text-white/70">{label}</dt><dd className="text-xl font-bold">{value}</dd></div>)}
-            </dl>
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-4 pt-5 sm:px-6">
-        <RiderConsole order={order} />
-        <section className="mt-6 rounded-3xl bg-white p-5 shadow-card sm:p-6">
-          <h2 className="text-xl font-bold">Finished today</h2>
-          <ul className="mt-3 divide-y divide-line">
-            {recent.map((trip) => (
-              <li key={trip.id} className="flex items-center justify-between gap-4 py-3.5">
-                <div><p className="font-semibold">{trip.from} to {trip.to}</p><p className="text-sm text-ink-soft">#{trip.id}, {trip.at}</p></div>
-                <p className="font-bold whitespace-nowrap">{formatMoney(trip.earned)}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </main>
-    </div>
+    <>
+      <h1 className="mb-4 text-2xl font-bold">Hello, {user.name.split(" ")[0]}</h1>
+      {rider.status === "SUSPENDED" ? (
+        <EmptyState title="Your account is suspended" text="Please contact the FoodFlow AI team." />
+      ) : (
+        <>
+          <OnlineSwitch online={rider.online} />
+          {rider.online && <><AutoRefresh seconds={5} whenHidden /><ShareLocation delivering={delivering} /></>}
+          {delivering ? (
+            <ActiveDelivery assignment={assignment} live={live} />
+          ) : assignment ? (
+            <OfferCard assignment={assignment} />
+          ) : rider.online ? (
+            <EmptyState title="Waiting for an order" text="Keep this page open. A new request will show here by itself." />
+          ) : (
+            <EmptyState title="Take a break" text="You will not get delivery requests while you are offline, and your location is not shared." />
+          )}
+        </>
+      )}
+    </>
   );
 }
