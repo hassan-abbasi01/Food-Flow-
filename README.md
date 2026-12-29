@@ -172,11 +172,12 @@ Other endings: REJECTED, CANCELLED, DELIVERY_FAILED
 
 ## Put it online (Vercel and Neon)
 
+This project is live at https://food-flow-pk.vercel.app. A push to `main` updates it. These are the steps for a new copy.
+
 1. Push the project to a GitHub repository.
-2. Create a separate Neon database for production.
-3. Import the repository in Vercel and add `DATABASE_URL`, `DIRECT_URL`, `BETTER_AUTH_SECRET` (a new one) and `BETTER_AUTH_URL` (the full `https://` address of the site).
-4. Deploy. Vercel runs `vercel-build`, which updates the tables and then builds the site.
-5. On your computer, point `.env` at the production database for a moment, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12 characters or more), and run `npm run db:admin`. Then change `.env` back.
+2. Import the repository in Vercel. Add Neon from Vercel's Storage page, for production only. It adds the database addresses itself. Then add `BETTER_AUTH_SECRET` (a new one) and `BETTER_AUTH_URL` (the full `https://` address of the site).
+3. Deploy. Vercel runs `vercel-build`, which updates the tables and then builds the site.
+4. On your computer, point `.env` at the production database for a moment, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12 characters or more), and run `npm run db:admin`. Then change `.env` back.
 
 Do not run `db:seed` on the production database. See [Module 14](docs/modules/14-deployment.md) for the full checklist.
 
@@ -208,7 +209,7 @@ Do not run `db:seed` on the production database. See [Module 14](docs/modules/14
 | 11 | [Payments](docs/modules/11-payments.md) | Cash done, online payment off | [Lesson](docs/learn/11-payments.md) |
 | 12 | [Super admin](docs/modules/12-super-admin.md) | Done | [Lesson](docs/learn/12-super-admin.md) |
 | 13 | [Notifications, reviews and testing](docs/modules/13-notifications-and-testing.md) | Done | [Lesson](docs/learn/13-notifications-and-testing.md) |
-| 14 | [Deployment](docs/modules/14-deployment.md) | Prepared, not online yet | [Lesson](docs/learn/14-deployment.md) |
+| 14 | [Deployment](docs/modules/14-deployment.md) | Done, online | [Lesson](docs/learn/14-deployment.md) |
 | 15 | [Email](docs/modules/15-email.md) | Built and tested with a test mail server, needs your email account | |
 
 ## Credits

@@ -192,6 +192,8 @@ If the owner loses the password, the admin presses **New password**. The old one
 | OpenStreetMap | | Map pictures | Free |
 | OSRM | | Road route and time | Free |
 | Nodemailer | 11 | Sends email | Works with any mail account |
+| Vercel | | Runs the live site | Made by the team behind Next.js. A push to GitHub updates the site |
+| Neon | | The live PostgreSQL database | Connects to Vercel without copying passwords |
 | Vitest | 5 | Tests rules and services | Fast |
 | Playwright | 1.66 | Tests in a real Chrome | Presses buttons like a person |
 
@@ -409,7 +411,7 @@ Use a different browser or a private window for each person, because one browser
 
 - **Real emails** need your mail account. Sending was tested only with a test mail server.
 - **Online payment** is off. Only cash works.
-- **The site is not online yet.** It runs on your computer.
+- **The live site starts empty.** It is at https://food-flow-pk.vercel.app and needs its first admin and restaurants. See [Module 14](modules/14-deployment.md).
 - **Customers and riders cannot reset a forgotten password.** For restaurant owners, the admin can make a new one. Email addresses are not verified.
 - **Restaurants deliver only in their own city**, and the distance inside a city is not limited.
 - **Owners cannot upload photos.** They choose from a built-in set.

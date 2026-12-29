@@ -1,6 +1,6 @@
 # Module 14: Deployment
 
-**Status:** Prepared, not online. This needs your GitHub, Vercel and Neon accounts
+**Status:** Online since 30 December 2026 at https://food-flow-pk.vercel.app
 
 ## In simple words
 
@@ -20,10 +20,39 @@ Put the site online.
 
 ## How it works
 
-1. Push the code to GitHub
-2. Create a database on Neon
-3. Import the project in Vercel and add the settings
-4. Vercel updates the tables, then builds the site
+```
+git push -> GitHub (main) -> Vercel builds the site -> https://food-flow-pk.vercel.app
+                                  |                              |
+                     prisma migrate deploy                  Prisma Client
+                    (DATABASE_URL_UNPOOLED)                (DATABASE_URL)
+                                  |                              |
+                                  +------> Neon PostgreSQL <-----+
+```
+
+1. A push to `main` on GitHub starts a new deployment by itself
+2. Vercel runs `vercel-build`: it updates the tables in Neon, then builds the site
+3. If the update of the tables fails, the old site stays online
+
+### How Prisma, Neon and Vercel are connected
+
+The database `foodflow-db` was made inside Vercel, with its Neon integration. The integration adds the addresses of the database to the Vercel project, so nobody copies a password by hand.
+
+| Setting | Added by | Used for |
+|---|---|---|
+| `DATABASE_URL` | Neon integration | The site. It is a pooled address, made for many short connections. Read in `src/server/db.ts` |
+| `DATABASE_URL_UNPOOLED` | Neon integration | Updating the tables. Read in `prisma7.config.ts` |
+| `BETTER_AUTH_SECRET` | Us | Protects sign-in |
+| `BETTER_AUTH_URL` | Us | The address of the site. Change it if you add your own domain |
+
+The site and the database are both in Singapore (`sin1`), so they answer each other quickly. `vercel.json` sets this for the site.
+
+These settings exist for production only. A deployment of another branch has no database, so its build fails and cannot touch the live data.
+
+### Where the pictures are
+
+The photos are in `public/images`, inside the project. Vercel serves them and makes smaller versions for phones. Cloudinary is not needed, because owners choose from these photos and cannot upload their own.
+
+Do not run `vercel env pull` or `vercel link` without care: they write `.env.local`, and that can connect your computer to the live database.
 
 ## Screens
 
@@ -60,10 +89,10 @@ Also:
 - [x] The production build works on this computer
 - [x] A fresh copy runs by following the README
 - [x] Code pushed to GitHub
-- [ ] Neon production database created
-- [ ] Four settings added in Vercel: `DATABASE_URL`, `DIRECT_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`
+- [x] Neon production database created
+- [x] Settings added in Vercel
 - [ ] Email settings added in Vercel, if you want emails: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`
-- [ ] First deployment finished
+- [x] First deployment finished
 - [ ] First admin created with `npm run db:admin`
 - [ ] One complete order placed on the live site
 - [ ] GPS tried on a real phone
