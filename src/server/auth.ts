@@ -6,7 +6,7 @@ import { nextCookies } from "better-auth/next-js";
 import { db } from "./db";
 
 export const auth = betterAuth({
-  appName: "FoodFlow AI",
+  appName: "FoodFlow",
   database: prismaAdapter(db, { provider: "postgresql" }),
   emailAndPassword: { enabled: true, minPasswordLength: 8, maxPasswordLength: 128 },
   user: {
@@ -34,6 +34,7 @@ export const auth = betterAuth({
     customRules: {
       "/sign-in/email": { window: 60, max: 10 },
       "/sign-up/email": { window: 60, max: 5 },
+      "/change-password": { window: 60, max: 5 },
     },
   },
   plugins: [nextCookies()],

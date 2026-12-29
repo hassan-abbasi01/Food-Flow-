@@ -1,10 +1,30 @@
 # Module 4: Database
 
-**Status:** Done on local PostgreSQL (28 December 2026). Not yet run on Neon, because no connection address was available
+**Status:** Done on local PostgreSQL (updated 29 December 2026). Not yet run on Neon, because no connection address was available
+
+## In simple words
+
+The place where everything is kept: users, menus, orders, payments and emails.
 
 ## Goal
 
 Keep all data in a real PostgreSQL database.
+
+## Technology
+
+| Technology | Why it is used here |
+|---|---|
+| PostgreSQL | A reliable database with strong rules |
+| Prisma 7 | Turns database tables into TypeScript, so a wrong name is found before the code runs |
+| Migrations | Numbered files that change the tables step by step, the same way on every computer |
+| embedded-postgres | Runs PostgreSQL from `node_modules`, so nothing has to be installed |
+
+## How it works
+
+1. `prisma/schema.prisma` describes every table
+2. `npm run db:migrate` applies the files in `prisma/migrations`
+3. `npm run db:seed` adds sample data
+4. To look inside, run `npx prisma studio`
 
 ## Screens
 
@@ -12,7 +32,7 @@ Keep all data in a real PostgreSQL database.
 
 ## Data
 
-- The 17 models of the specification, plus option groups, options, platform settings, the admin record and the Better Auth tables
+- The 17 models of the specification, plus option groups, options, platform settings, the admin record, emails and the Better Auth tables
 - Money is a whole number of rupees
 
 ## Server functions
@@ -27,6 +47,16 @@ Keep all data in a real PostgreSQL database.
 - Neon: the site uses the pooled address and migrations use the direct one
 
 ## Security
+
+| Danger | Protection |
+|---|---|
+| SQL injection | Prisma sends values separately from the query text |
+| Half-saved data | Related changes run in one transaction: all of them happen, or none |
+| Two actions at the same moment | Unique indexes in the database allow only one winner |
+| Wrong totals | The database refuses an order where total is not subtotal + delivery fee |
+| Tests delete real data | Tests stop if the test database is the same as the real one |
+
+Also:
 
 - Connection addresses live in `.env`, which Git ignores
 - Tests stop if the test database is the same as the real one

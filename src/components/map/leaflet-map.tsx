@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect } from "react";
 import { MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
-import { ISLAMABAD } from "@/lib/geo";
+import { MAP_CENTRE } from "@/lib/cities";
 import type { LatLng } from "@/lib/types";
 
 const svg = (paths: string) =>
@@ -49,7 +49,7 @@ export function LeafletMap({ restaurant, customer, rider, ahead = [] }: { restau
     <MapContainer center={restaurant.position} zoom={14} scrollWheelZoom={false} className="size-full">
       <Tiles />
       <FitOnce points={places.map((place) => place.position)} hasRider={rider !== undefined} />
-      {ahead.length > 1 && <Polyline positions={ahead} pathOptions={{ color: "#1d5fd1", weight: 5 }} />}
+      {ahead.length > 1 && <Polyline positions={ahead} pathOptions={{ color: "#146ef5", weight: 5 }} />}
       <Marker position={restaurant.position} icon={icons.restaurant} title={restaurant.name} alt={restaurant.name}><Tooltip>{restaurant.name}</Tooltip></Marker>
       {customer && <Marker position={customer.position} icon={icons.customer} title={customer.name} alt={customer.name}><Tooltip>{customer.name}</Tooltip></Marker>}
       {rider && <Marker position={rider.position} icon={icons.rider} title={rider.name} alt={rider.name} zIndexOffset={1000}><Tooltip>{rider.name}</Tooltip></Marker>}
@@ -69,7 +69,7 @@ function PinEvents({ value, onChange }: { value: LatLng | null; onChange: (value
 /** Click the map, or drag the pin, to choose a place. */
 export function PinMap({ value, onChange }: { value: LatLng | null; onChange: (value: LatLng) => void }) {
   return (
-    <MapContainer center={value ?? ISLAMABAD} zoom={value ? 16 : 12} scrollWheelZoom={false} className="size-full">
+    <MapContainer center={value ?? MAP_CENTRE} zoom={value ? 16 : 11} scrollWheelZoom={false} className="size-full">
       <Tiles />
       <PinEvents value={value} onChange={onChange} />
       {value && (

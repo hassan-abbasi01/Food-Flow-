@@ -56,7 +56,7 @@ export function MenuItemForm({ item, category, categories }: { item?: OwnerItem;
             <PhotoField initial={item?.image} />
 
             {groups.map((group) => (
-              <fieldset key={group.key} className="space-y-3 rounded-2xl bg-paper p-4">
+              <fieldset key={group.key} className="space-y-3 rounded-md border border-line p-4">
                 <legend className="sr-only">Options</legend>
                 <div className="flex items-end gap-2">
                   <Field label="Option title" className="flex-1"><Input value={group.name} placeholder="Size" onChange={(e) => edit(group.key, { name: e.target.value })} /></Field>

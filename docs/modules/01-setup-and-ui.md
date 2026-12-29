@@ -1,10 +1,29 @@
 # Module 1: Setup and UI
 
-**Status:** Done (28 December 2026)
+**Status:** Done (updated 29 December 2026)
+
+## In simple words
+
+The look of the site: colours, buttons, cards and page layouts. Every other module uses these pieces.
 
 ## Goal
 
 Create the project, the design system and the main screens of all four panels.
+
+## Technology
+
+| Technology | Why it is used here |
+|---|---|
+| Next.js 16 (App Router) | Each folder in `src/app` is a page. Most pages are made on the server, so they load quickly |
+| React 19 | Builds pages from small reusable pieces |
+| Tailwind CSS 4 | Styles are written next to the element. The colours and sizes are in one file |
+| next/font and next/image | Serve the font from our own site and shrink photos for each screen |
+
+## How it works
+
+1. `src/app/globals.css` holds the design values: colours, text sizes, corners, shadows
+2. `src/components/ui` holds the basic pieces, such as Button, Field and Dialog
+3. Pages put these pieces together. Change a value once and it changes everywhere
 
 ## Screens
 
@@ -21,11 +40,19 @@ Create the project, the design system and the main screens of all four panels.
 
 ## Rules
 
-- Red, white and charcoal design with an original logo
+- White pages, near-black buttons and headings, photo cards for the cuisines, and an original logo
+- Accent colours never fill a button. The heaviest text weight is 600. Controls have 4 px corners and cards have 8 px
 - Animations respect the reduced-motion setting
 - Every page works at 375, 768 and 1440 px
 
 ## Security
+
+| Danger | Protection |
+|---|---|
+| Harmful code typed into a name or review | React shows it as plain text and never runs it |
+| A form is changed in the browser | Forms only help the user. The server checks everything again |
+
+Also:
 
 - No company names, logos or copyrighted artwork
 - Photos have a free licence. See [image credits](../image-credits.md)

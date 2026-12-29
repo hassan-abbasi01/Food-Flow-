@@ -12,7 +12,7 @@ const SEEN_WITHIN_MS = 2 * 60_000;
 const RETRY_AFTER_MS = 2 * 60_000;
 
 /**
- * Closes expired offers and offers waiting orders to the nearest free rider.
+ * Closes expired offers and offers waiting orders to the nearest free rider in the restaurant's city.
  * Vercel has no program that runs all the time, so open panels call this when they refresh.
  * Running it twice together is safe: the database allows one open assignment per order and rider.
  */
@@ -49,6 +49,7 @@ export async function runDispatch(now = new Date()) {
       rider.location ? distanceMetres([rider.location.lat, rider.location.lng], pickup) : Infinity;
     const candidates = riders
       .filter((rider) =>
+        rider.city === order.restaurant.city &&
         order.assignments.every(
           (a) =>
             a.riderId !== rider.id ||

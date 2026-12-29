@@ -1,15 +1,19 @@
 import "server-only";
+import { randomInt } from "node:crypto";
+import { hashPassword } from "better-auth/crypto";
 import type { ApprovalStatus, Role } from "@/generated/prisma/enums";
 import { orderCode } from "@/lib/format";
 import { activeStatuses } from "@/lib/order-state";
-import { settingsSchema } from "@/lib/validation";
+import type { OrderStatus } from "@/lib/types";
+import { newRestaurantSchema, settingsSchema } from "@/lib/validation";
 import { db, isDuplicate, type Tx } from "../db";
 import { AppError, notFoundError } from "../errors";
 import { requireRole, type Actor } from "../session";
+import { freeSlug } from "./account";
 import { runDispatch } from "./dispatch";
 import { notify } from "./notifications";
 import { changeStatus, parseReason, staffIds } from "./orders";
-import { salesByDay } from "./reports";
+import { restaurantActivity, salesByDay, type Period } from "./reports";
 
 const record = (tx: Tx, actor: Actor, action: string, target: string) =>
   tx.auditLog.create({ data: { adminId: actor.id, action, target } });
@@ -33,6 +37,50 @@ export async function setRestaurantStatus(actor: Actor, id: string, status: Appr
     if (status === "APPROVED") await tx.user.updateMany({ where: { id: { in: staff }, role: "CUSTOMER" }, data: { role: "RESTAURANT_OWNER" } });
     await notify(tx, staff, { title: restaurant.name, body: `Your restaurant is now ${status.toLowerCase()}.`, href: status === "REJECTED" ? "/partner" : "/owner" });
     await record(tx, actor, `Restaurant ${status.toLowerCase()}`, restaurant.name);
+  });
+}
+
+/** 14 random characters. Letters that look alike (l, I, O, 0, 1) are left out, as people type this by hand. */
+function newPassword() {
+  const letters = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return Array.from({ length: 14 }, () => letters[randomInt(letters.length)]).join("");
+}
+
+/** Makes the restaurant and the owner's account together. The password is returned once and stored only as a hash. */
+export async function createRestaurant(actor: Actor, input: unknown) {
+  requireRole(actor, "ADMIN");
+  const { ownerName, ownerEmail: email, ...data } = newRestaurantSchema.parse(input);
+  const password = newPassword();
+  const hash = await hashPassword(password);
+  const id = crypto.randomUUID();
+  try {
+    await db.$transaction(async (tx) => {
+      if (await tx.user.count({ where: { email } })) throw new AppError("An account with this email already exists. Use another email.");
+      await tx.user.create({ data: { id, email, name: ownerName, role: "RESTAURANT_OWNER", accounts: { create: { accountId: id, providerId: "credential", password: hash } } } });
+      await tx.restaurant.create({ data: { ...data, slug: await freeSlug(tx, data.name), status: "APPROVED", staff: { create: { userId: id } } } });
+      await notify(tx, [id], { title: `Welcome, ${data.name}`, body: "Change your password in Settings, then add your menu.", href: "/owner/settings" });
+      await record(tx, actor, "Restaurant and owner added", `${data.name}, ${email}`);
+    });
+  } catch (error) {
+    if (isDuplicate(error)) throw new AppError("This email or restaurant was just added. Please check the list.");
+    throw error;
+  }
+  return { email, password };
+}
+
+/** For an owner who lost the password. The old one stops working, and every device is signed out. */
+export async function resetOwnerPassword(actor: Actor, restaurantId: string) {
+  requireRole(actor, "ADMIN");
+  const password = newPassword();
+  const hash = await hashPassword(password);
+  return db.$transaction(async (tx) => {
+    const staff = await tx.restaurantStaff.findFirst({ where: { restaurantId, user: { role: "RESTAURANT_OWNER" } }, include: { user: true, restaurant: true } });
+    if (!staff) throw notFoundError("Restaurant owner");
+    const { count } = await tx.account.updateMany({ where: { userId: staff.userId, providerId: "credential" }, data: { password: hash } });
+    if (count === 0) throw new AppError("This owner does not sign in with a password.");
+    await tx.session.deleteMany({ where: { userId: staff.userId } });
+    await record(tx, actor, "Owner password replaced", `${staff.restaurant.name}, ${staff.user.email}`);
+    return { email: staff.user.email, password };
   });
 }
 
@@ -125,7 +173,7 @@ export async function saveSettings(actor: Actor, input: unknown) {
 export async function getOverview(actor: Actor) {
   requireRole(actor, "ADMIN");
   await runDispatch();
-  const [restaurants, users, ridersOnline, cash, days, pendingRestaurants, pendingRiders, waitingForRider] = await Promise.all([
+  const [restaurants, users, ridersOnline, cash, days, pendingRestaurants, pendingRiders, waitingForRider, active] = await Promise.all([
     db.restaurant.count({ where: { status: "APPROVED" } }),
     db.user.count(),
     db.riderProfile.count({ where: { online: true } }),
@@ -134,17 +182,31 @@ export async function getOverview(actor: Actor) {
     db.restaurant.findMany({ where: { status: "PENDING" }, orderBy: { createdAt: "asc" }, take: 5 }),
     db.riderProfile.findMany({ where: { status: "PENDING" }, include: { user: true }, orderBy: { createdAt: "asc" }, take: 5 }),
     db.order.count({ where: { status: "READY_FOR_PICKUP", assignments: { none: { status: { in: ["OFFERED", "ACCEPTED"] } } } } }),
+    db.order.groupBy({ by: ["status"], where: { status: { in: activeStatuses } }, _count: true }),
   ]);
-  return { restaurants, users, ridersOnline, cashToCollect: cash._sum.amount ?? 0, days, pendingRestaurants, pendingRiders, waitingForRider };
+  const count = (...statuses: OrderStatus[]) => active.filter((row) => statuses.includes(row.status)).reduce((sum, row) => sum + row._count, 0);
+  const live = { restaurant: count("PENDING"), kitchen: count("ACCEPTED", "PREPARING"), pickup: count("READY_FOR_PICKUP"), road: count("PICKED_UP", "OUT_FOR_DELIVERY") };
+  return { live, restaurants, users, ridersOnline, cashToCollect: cash._sum.amount ?? 0, days, pendingRestaurants, pendingRiders, waitingForRider };
 }
 
-export async function listOrders(actor: Actor, view: "active" | "all") {
+export async function getRestaurantActivity(actor: Actor, period: Period) {
+  requireRole(actor, "ADMIN");
+  return restaurantActivity(period);
+}
+
+/** The name is null when the id in the address is wrong. */
+export async function getRestaurantName(actor: Actor, id: string) {
+  requireRole(actor, "ADMIN");
+  return (await db.restaurant.findUnique({ where: { id }, select: { name: true } }))?.name ?? null;
+}
+
+export async function listOrders(actor: Actor, view: "active" | "all", restaurantId?: string) {
   requireRole(actor, "ADMIN");
   await runDispatch();
   return db.order.findMany({
-    where: view === "active" ? { status: { in: activeStatuses } } : {},
+    where: { restaurantId, ...(view === "active" && { status: { in: activeStatuses } }) },
     include: {
-      restaurant: { select: { name: true } },
+      restaurant: { select: { name: true, city: true } },
       payment: true,
       assignments: { orderBy: { offeredAt: "asc" }, include: { rider: { select: { id: true, user: { select: { name: true } } } } } },
     },
@@ -157,7 +219,7 @@ export async function listFreeRiders(actor: Actor) {
   requireRole(actor, "ADMIN");
   return db.riderProfile.findMany({
     where: { status: "APPROVED", online: true, user: { suspended: false }, assignments: { none: { status: "ACCEPTED" } } },
-    select: { id: true, user: { select: { name: true } } },
+    select: { id: true, city: true, user: { select: { name: true } } },
   });
 }
 

@@ -24,13 +24,13 @@ export default async function OwnerAnalyticsPage() {
           <StatTile label="Rating" value={ratingCount ? `${(ratingSum / ratingCount).toFixed(1)} of 5` : "None yet"} note={`${ratingCount} reviews`} icon={<Star />} />
         </div>
         <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
-          <section className={panelCard}><h2 className="mb-6 text-xl font-bold">Food sales per day</h2><AreaChart title="Food sales per day in rupees" points={data.sales.map((d) => ({ label: d.label, value: d.sales }))} money /></section>
-          <section className={panelCard}><h2 className="mb-5 text-xl font-bold">Top items by quantity</h2>{data.topItems.length ? <BarList items={data.topItems} /> : <p className="text-ink-soft">No sales in this period.</p>}</section>
+          <section className={panelCard}><h2 className="mb-6 text-xl font-medium">Food sales per day</h2><AreaChart title="Food sales per day in rupees" points={data.sales.map((d) => ({ label: d.label, value: d.sales }))} money /></section>
+          <section className={panelCard}><h2 className="mb-5 text-xl font-medium">Top items by quantity</h2>{data.topItems.length ? <BarList items={data.topItems} /> : <p className="text-ink-soft">No sales in this period.</p>}</section>
         </div>
         <section className={panelCard}>
-          <h2 className="mb-3 text-xl font-bold">Latest reviews</h2>
+          <h2 className="mb-3 text-xl font-medium">Latest reviews</h2>
           {data.reviews.length === 0 && <p className="text-ink-soft">No reviews yet.</p>}
-          <ul className="divide-y divide-line">{data.reviews.map((r) => <li key={r.id} className="py-3"><p className="font-semibold">{r.customer.name}, {r.foodRating} of 5</p>{r.comment && <p className="text-ink-soft">{r.comment}</p>}</li>)}</ul>
+          <ul className="divide-y divide-line">{data.reviews.map((r) => <li key={r.id} className="py-3"><p className="font-medium">{r.customer.name}, {r.foodRating} of 5</p>{r.comment && <p className="text-ink-soft">{r.comment}</p>}</li>)}</ul>
         </section>
       </div>
     </>

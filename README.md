@@ -1,6 +1,8 @@
-# FoodFlow AI
+# FoodFlow
 
 A food delivery platform for many restaurants. Customers order food, restaurants cook it, riders deliver it with live GPS tracking, and an admin runs the whole platform.
+
+**New here? Read the [complete guide](docs/COMPLETE-GUIDE.md) first.** It has the full flow, each part, the technology and the security in one file.
 
 ## What it does
 
@@ -15,7 +17,7 @@ A food delivery platform for many restaurants. Customers order food, restaurants
 
 ## Tech stack
 
-Next.js 16, React 19, TypeScript, Tailwind CSS 4, PostgreSQL, Prisma 7, Better Auth, Zod, Leaflet with OpenStreetMap, Vitest and Playwright. No paid service is needed.
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, PostgreSQL, Prisma 7, Better Auth, Zod, Leaflet with OpenStreetMap, Nodemailer, Vitest and Playwright. No paid service is needed.
 
 ## Run it on your computer
 
@@ -66,6 +68,7 @@ npm run dev:local
 | Restaurant owner (Burger House) | `owner@foodflow.test` | `/owner` |
 | Rider | `rider@foodflow.test` | `/rider` |
 | Second rider | `rider2@foodflow.test` | `/rider` |
+| Rider in Rawalpindi | `rider3@foodflow.test` | `/rider` |
 | Super admin | `admin@foodflow.test` | `/admin` |
 
 The other restaurants use their web name, for example `asian-bites@foodflow.test`.
@@ -82,6 +85,25 @@ Use a different browser or a private window for each person, because one browser
 6. **Customer:** watch the order page update by itself, then leave a review.
 
 Restaurants only take orders during their opening hours. An owner can change these in Settings.
+
+## Turn on emails
+
+When a restaurant accepts an order, the customer gets an email that says the order is being processed. Until you add the settings below, the email is written but not sent. You can read it at `/admin/emails`.
+
+With Gmail:
+
+1. Turn on 2-Step Verification in your Google account, then create an [app password](https://myaccount.google.com/apppasswords).
+2. Add this to `.env` with your own values, then restart the site:
+
+```bash
+SMTP_HOST="smtp.gmail.com"
+SMTP_PORT="587"
+SMTP_USER="you@gmail.com"
+SMTP_PASSWORD="the 16-letter app password"
+EMAIL_FROM="FoodFlow <you@gmail.com>"
+```
+
+3. Sign up as a new customer with a real email address and order something. The sample accounts end in `.test`, and such addresses can never receive email.
 
 ## Use Neon instead of the local database
 
@@ -118,6 +140,7 @@ src/components/      Interface pieces
 src/lib/             Shared rules: order steps, cart, validation, distance
 src/server/          Sign-in, database and services. Runs on the server only
 tests/               unit, integration and e2e (browser) tests
+docs/COMPLETE-GUIDE.md  The whole project in one file
 docs/modules/        What each module does, its rules and test results
 docs/learn/          A short lesson and task for each module
 ```
@@ -160,7 +183,8 @@ Do not run `db:seed` on the production database. See [Module 14](docs/modules/14
 ## Known limits
 
 - **Online payment is off.** Only cash on delivery works. A real provider and its test keys are needed to add online payment.
-- **Forgotten passwords cannot be reset**, and email addresses are not verified, because no email service is connected.
+- **Customers and riders cannot reset a forgotten password** (an admin can make a new one for a restaurant owner), and email addresses are not verified, because only the order email is built. A person could sign up with someone else's address, and that address would get the order email.
+- **Orders stay inside one city.** The site does not measure the distance to the customer, so a far corner of the same city is accepted.
 - **Photos come from a built-in library.** Owners cannot upload their own yet.
 - **Rider GPS needs HTTPS or localhost**, and the rider must keep the page open. Phones usually stop GPS in the browser when the screen is locked.
 - **Dispatch runs when an open page refreshes.** If nobody has a rider, restaurant order or admin page open, a waiting order is offered later.
@@ -185,6 +209,7 @@ Do not run `db:seed` on the production database. See [Module 14](docs/modules/14
 | 12 | [Super admin](docs/modules/12-super-admin.md) | Done | [Lesson](docs/learn/12-super-admin.md) |
 | 13 | [Notifications, reviews and testing](docs/modules/13-notifications-and-testing.md) | Done | [Lesson](docs/learn/13-notifications-and-testing.md) |
 | 14 | [Deployment](docs/modules/14-deployment.md) | Prepared, not online yet | [Lesson](docs/learn/14-deployment.md) |
+| 15 | [Email](docs/modules/15-email.md) | Built and tested with a test mail server, needs your email account | |
 
 ## Credits
 

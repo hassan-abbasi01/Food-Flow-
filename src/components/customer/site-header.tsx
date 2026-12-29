@@ -13,7 +13,7 @@ import { useCart } from "./cart-provider";
 
 const iconButton = "relative grid size-11 place-items-center rounded-full transition hover:bg-ink/5 [&_svg]:size-5";
 const Count = ({ value }: { value: number }) =>
-  value > 0 ? <span className="absolute top-0.5 right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-brand-600 px-1 text-xs font-bold text-white">{value > 99 ? "99+" : value}</span> : null;
+  value > 0 ? <span className="absolute top-0.5 right-0.5 grid h-5 min-w-5 place-items-center rounded-sm bg-accent-blue-info px-1 text-xs font-medium text-white">{value > 99 ? "99+" : value}</span> : null;
 
 export function SiteHeader({ user, unread }: { user: { name: string; panel: string | null } | null; unread: number }) {
   const pathname = usePathname();
@@ -27,17 +27,17 @@ export function SiteHeader({ user, unread }: { user: { name: string; panel: stri
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-line bg-white">
+      <div className="mx-auto flex h-16 max-w-page items-center gap-4 px-4 sm:px-8">
         <Logo />
         <nav aria-label="Main" className="ml-6 hidden gap-1 lg:flex">
           {links.map(({ href, label }) => (
-            <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className={cn("rounded-lg px-3 py-2 text-sm font-semibold transition hover:text-brand-600", pathname === href && "text-brand-600")}>{label}</Link>
+            <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className={cn("rounded-sm px-3 py-2 text-sm font-medium underline-offset-8 transition hover:underline", pathname === href && "underline decoration-2")}>{label}</Link>
           ))}
         </nav>
         <Form action="/restaurants" role="search" className="relative ml-auto hidden w-64 md:block">
           <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-soft" />
-          <input name="q" type="search" aria-label="Search restaurants" placeholder="Search restaurants" className="h-11 w-full rounded-full border border-line bg-paper pr-4 pl-10 text-sm" />
+          <input name="q" type="search" aria-label="Search restaurants" placeholder="Search restaurants" className="h-11 w-full rounded-sm border border-line bg-white pr-4 pl-10 text-sm" />
         </Form>
         <div className="ml-auto flex items-center md:ml-0">
           <Link href="/cart" className={iconButton} aria-label={`Cart, ${totals.itemCount} items`}><ShoppingCart /><Count value={totals.itemCount} /></Link>
@@ -54,7 +54,7 @@ export function SiteHeader({ user, unread }: { user: { name: string; panel: stri
       <Dialog open={menuOpen} onClose={() => setMenuOpen(false)} title="Menu" sheet>
         <nav aria-label="Mobile" className="grid">
           {[...links, user ? { href: "/account", label: "Account" } : { href: "/sign-in", label: "Sign in" }].map(({ href, label }) => (
-            <Link key={href} href={href} onClick={() => setMenuOpen(false)} className="border-b border-line py-4 text-lg font-semibold">{label}</Link>
+            <Link key={href} href={href} onClick={() => setMenuOpen(false)} className="border-b border-line py-4 text-xl font-medium">{label}</Link>
           ))}
         </nav>
       </Dialog>

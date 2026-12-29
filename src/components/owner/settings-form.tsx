@@ -8,7 +8,7 @@ import { saveRestaurantSettings } from "@/server/actions";
 import type { getMyRestaurant } from "@/server/services/restaurants";
 import { RestaurantFields } from "./restaurant-fields";
 
-const check = "flex items-center gap-3 font-semibold";
+const check = "flex items-center gap-3 font-medium";
 
 export function RestaurantSettingsForm({ restaurant: r }: { restaurant: Awaited<ReturnType<typeof getMyRestaurant>> }) {
   return (
@@ -29,8 +29,8 @@ export function RestaurantSettingsForm({ restaurant: r }: { restaurant: Awaited<
         });
       }}
     >
-      <label className={check}><input type="checkbox" name="acceptingOrders" defaultChecked={r.acceptingOrders} className="size-5 accent-brand-600" /> Take orders during opening hours</label>
-      <label className={check}><input type="checkbox" name="freeDelivery" defaultChecked={r.freeDelivery} className="size-5 accent-brand-600" /> Offer free delivery</label>
+      <label className={check}><input type="checkbox" name="acceptingOrders" defaultChecked={r.acceptingOrders} className="size-5 accent-ink" /> Take orders during opening hours</label>
+      <label className={check}><input type="checkbox" name="freeDelivery" defaultChecked={r.freeDelivery} className="size-5 accent-ink" /> Offer free delivery</label>
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Opens"><Input type="time" name="opens" defaultValue={toClock(r.opensAt)} required /></Field>
         <Field label="Closes" hint="Same as opening means 24 hours"><Input type="time" name="closes" defaultValue={toClock(r.closesAt)} required /></Field>

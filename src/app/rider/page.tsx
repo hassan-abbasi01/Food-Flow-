@@ -18,9 +18,9 @@ export default async function RiderPage() {
 
   return (
     <>
-      <h1 className="mb-4 text-2xl font-bold">Hello, {user.name.split(" ")[0]}</h1>
+      <h1 className="mb-4 text-2xl font-medium">Hello, {user.name.split(" ")[0]}</h1>
       {rider.status === "SUSPENDED" ? (
-        <EmptyState title="Your account is suspended" text="Please contact the FoodFlow AI team." />
+        <EmptyState title="Your account is suspended" text="Please contact the FoodFlow team." />
       ) : (
         <>
           <OnlineSwitch online={rider.online} />
@@ -30,7 +30,7 @@ export default async function RiderPage() {
           ) : assignment ? (
             <OfferCard assignment={assignment} />
           ) : rider.online ? (
-            <EmptyState title="Waiting for an order" text="Keep this page open. A new request will show here by itself." />
+            <EmptyState title="Waiting for an order" text={`Keep this page open. When a restaurant in ${rider.city} has food ready, the request shows here and you can accept or reject it.`} />
           ) : (
             <EmptyState title="Take a break" text="You will not get delivery requests while you are offline, and your location is not shared." />
           )}

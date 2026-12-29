@@ -6,12 +6,13 @@ import { placeOrderSchema, reasonSchema, reviewSchema, type PlaceOrderInput } fr
 import { db, isDuplicate, type Tx } from "../db";
 import { AppError, changedError, notFoundError } from "../errors";
 import { requireRole, type Actor } from "../session";
+import { queueAcceptedEmail } from "./emails";
 import { notify } from "./notifications";
 import { getPaymentProvider, syncPayment } from "./payments";
 import { priceCart } from "./pricing";
 
 const customerMessage: Partial<Record<OrderStatus, string>> = {
-  ACCEPTED: "The restaurant accepted your order.",
+  ACCEPTED: "The restaurant accepted your order. It is being processed.",
   PREPARING: "Your food is being prepared.",
   READY_FOR_PICKUP: "Your food is ready and waiting for a rider.",
   PICKED_UP: "The rider has picked up your food.",
@@ -39,6 +40,7 @@ export async function changeStatus(
   if (count === 0) throw changedError();
   await tx.orderStatusHistory.create({ data: { orderId, status: to, actorId: actor.id, note } });
   await syncPayment(tx, orderId, to);
+  if (to === "ACCEPTED") await queueAcceptedEmail(tx, orderId);
 
   const order = await tx.order.findUniqueOrThrow({ where: { id: orderId } });
   await notify(tx, [order.customerId], {
@@ -73,6 +75,7 @@ export async function placeOrder(actor: Actor, input: PlaceOrderInput): Promise<
       ];
       if (!address) throw new AppError("Choose a delivery address.");
       if (!priced.ok) throw new AppError(priced.problem);
+      if (priced.restaurant.city !== address.city) throw new AppError(`${priced.restaurant.name} delivers only in ${priced.restaurant.city}.`);
       if (!priced.isOpen) throw new AppError(`${priced.restaurant.name} is not taking orders right now.`);
       if (priced.problems.length) throw new AppError(priced.problems[0]);
       if (priced.total !== data.expectedTotal) throw new AppError("A price has changed. Check the new total and try again.");

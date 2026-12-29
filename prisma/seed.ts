@@ -37,6 +37,10 @@ for (const [email, name, plate] of [["rider@foodflow.test", "Ahmed Khan", "ISB 4
   riders.push(await db.riderProfile.upsert({ where: { userId }, create: { userId, phone: "+923007654321", city: "Islamabad", vehicle: "70cc motorbike", plate, status: "APPROVED" }, update: {} }));
 }
 
+// A rider for the other city. Riders only get orders from restaurants in their own city.
+const pindiRider = await user("rider3@foodflow.test", "Usman Tariq", "RIDER");
+await db.riderProfile.upsert({ where: { userId: pindiRider.id }, create: { userId: pindiRider.id, phone: "+923007654322", city: "Rawalpindi", vehicle: "125cc motorbike", plate: "RIP 2290", status: "APPROVED" }, update: {} });
+
 for (const { menu, ...data } of restaurants) {
   if (await db.restaurant.findUnique({ where: { slug: data.slug } })) continue;
   const owner = await user(data.slug === "burger-house" ? "owner@foodflow.test" : `${data.slug}@foodflow.test`, `${data.name} Manager`, "RESTAURANT_OWNER");
@@ -45,7 +49,7 @@ for (const { menu, ...data } of restaurants) {
     data: {
       ...data,
       phone: "+923009876543",
-      address: `Main Markaz, ${data.area}, Islamabad`,
+      address: `Main Markaz, ${data.area}, ${data.city}`,
       status: "APPROVED",
       staff: { create: { userId: owner.id } },
       categories: {

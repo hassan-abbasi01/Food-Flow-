@@ -42,6 +42,52 @@ test("a visitor signs up, adds an address on the map and applies as a rider; an 
   await expect(page.getByRole("heading", { name: "Hello, Danish" })).toBeVisible();
 });
 
+test("an admin adds a restaurant, and its owner signs in and changes the password", async ({ page, browser }) => {
+  const email = `owner-${Date.now()}@foodflow.test`;
+  const admin = await openAs(browser, "admin");
+  await admin.goto("/admin/restaurants");
+  await admin.getByRole("button", { name: "Add a restaurant" }).click();
+  const dialog = admin.getByRole("dialog");
+  await dialog.getByLabel("Owner's name").fill("Bilal Khan");
+  await dialog.getByLabel("Owner's email").fill(email);
+  await dialog.getByLabel("Restaurant name").fill("Test Tikka House");
+  await dialog.getByLabel("Mobile number").fill("0301 2345678");
+  await dialog.getByLabel("Short line").fill("Hot tikka every night");
+  await dialog.getByLabel("About").fill("A family tikka place");
+  await dialog.getByLabel("Cuisines").fill("Grill");
+  await dialog.getByLabel("Address").fill("Shop 4, Commercial Market");
+  await dialog.getByLabel("Area").fill("Satellite Town");
+  await dialog.getByLabel("City").selectOption("Rawalpindi");
+  await dialog.locator(".leaflet-container").click();
+  await dialog.getByRole("button", { name: "Create restaurant and login" }).click();
+  await expect(dialog.getByRole("heading", { name: "Restaurant added" })).toBeVisible();
+  const password = (await dialog.locator("dd").nth(1).textContent())!;
+  await admin.screenshot({ path: "test-results/screens/admin-restaurant-added.png" });
+  await dialog.getByRole("button", { name: "I have saved it" }).click();
+  await expect(admin.getByText(password)).toHaveCount(0);
+  await expect(admin.getByRole("row", { name: /Test Tikka House/ })).toContainText(email);
+
+  const signIn = async (secret: string) => {
+    await page.goto("/sign-in");
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password").fill(secret);
+    await page.getByRole("button", { name: "Sign in" }).click();
+  };
+  await signIn(password);
+  await expect(page).toHaveURL(/\/owner$/);
+  await page.goto("/owner/settings");
+  await page.getByLabel("Current password").fill("wrong-password");
+  await page.getByLabel("New password").fill("my-own-password");
+  await page.getByRole("button", { name: "Change password" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: /password/i })).toBeVisible();
+  await page.getByLabel("Current password").fill(password);
+  await page.getByRole("button", { name: "Change password" }).click();
+  await expect(page.getByText("Password changed")).toBeVisible();
+  await page.context().clearCookies();
+  await signIn("my-own-password");
+  await expect(page).toHaveURL(/\/owner$/);
+});
+
 test("each role is kept out of the other panels", async ({ browser, request }) => {
   const customer = await openAs(browser, "customer");
   for (const path of ["/owner", "/rider", "/admin", "/admin/users"]) {
@@ -98,7 +144,11 @@ test("search, filters and shared links agree", async ({ page }) => {
   await page.goto("/");
   await page.getByPlaceholder("Try biryani or pizza").fill("biryani");
   await page.getByRole("button", { name: "Find food" }).click();
+  await expect(page.getByText("2 restaurants", { exact: true })).toBeVisible();
+  await page.getByLabel("City").selectOption("Rawalpindi");
   await expect(page.getByText("1 restaurant", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/city=Rawalpindi/);
+  await page.getByLabel("City").selectOption("Both cities");
   await page.getByPlaceholder("Search by restaurant, food or area").fill("");
   await page.getByRole("button", { name: "Free delivery" }).click();
   await expect(page).toHaveURL(/free=1/);

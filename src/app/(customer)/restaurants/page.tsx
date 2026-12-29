@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { RestaurantBrowser } from "@/components/customer/restaurant-browser";
+import { cityNames } from "@/lib/cities";
 import { filterFromParams } from "@/lib/restaurant-filter";
 import { listRestaurants } from "@/server/data/restaurants";
 
@@ -11,8 +12,8 @@ export default async function RestaurantsPage({ searchParams }: PageProps<"/rest
   const initial = filterFromParams(new URLSearchParams(single));
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
-      <h1 className="text-4xl font-extrabold tracking-tight">Restaurants in Islamabad</h1>
+    <div className="mx-auto max-w-page px-4 pt-10 sm:px-8">
+      <h1 className="text-3xl font-semibold sm:text-4xl">Restaurants in {initial.city ?? cityNames}</h1>
       {/* A new key resets the filters when a link opens a different search. */}
       <RestaurantBrowser key={JSON.stringify(initial)} restaurants={restaurants} initial={initial} />
     </div>

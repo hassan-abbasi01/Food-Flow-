@@ -64,11 +64,11 @@ Pages do not talk to the database directly. One file asks for restaurants, and e
 
 ## Practical task
 
-Change the brand colour.
+Change the main colour.
 
-1. Open `src/app/globals.css` and find the colours that start with `--color-brand-`.
-2. Change `--color-brand-600` to another colour, for example `#0f766e`.
-3. Save and look at http://localhost:3000. The main buttons change.
+1. Open `src/app/globals.css` and find `--color-ink`.
+2. Change it to another colour, for example `#0f766e`.
+3. Save and look at http://localhost:3000. The main buttons, headings and logo change.
 4. Change it back.
 
 **Think about it:** why is it better to keep the colour in one place than to write it in every button?

@@ -33,7 +33,7 @@ export async function quoteCart(restaurantId: string, lines: unknown) {
     restaurant: quote.lines.length ? { id: restaurant.id, slug: restaurant.slug, name: restaurant.name, deliveryFee } : null,
     lines: quote.lines,
   };
-  return { cart, subtotal, deliveryFee, total, problems, isOpen };
+  return { city: restaurant.city, cart, subtotal, deliveryFee, total, problems, isOpen };
 }
 
 export async function saveCart(actor: Actor, restaurantId: string | null, input: unknown) {
@@ -91,14 +91,17 @@ export async function applyAsRider(actor: Actor, input: unknown) {
   });
 }
 
+/** The restaurant's web address, made from its name. */
+export async function freeSlug(tx: Tx, name: string) {
+  const base = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "restaurant";
+  return (await tx.restaurant.count({ where: { slug: base } })) ? `${base}-${crypto.randomUUID().slice(0, 6)}` : base;
+}
+
 export async function applyAsRestaurant(actor: Actor, input: unknown) {
   const data = restaurantApplicationSchema.parse(input);
-  const base = data.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "restaurant";
   await db.$transaction(async (tx) => {
     await checkCanApply(tx, actor);
-    const taken = await tx.restaurant.count({ where: { slug: base } });
-    const slug = taken ? `${base}-${crypto.randomUUID().slice(0, 6)}` : base;
-    await tx.restaurant.create({ data: { ...data, slug, staff: { create: { userId: actor.id } } } });
+    await tx.restaurant.create({ data: { ...data, slug: await freeSlug(tx, data.name), staff: { create: { userId: actor.id } } } });
     await tellAdmins(tx, `${data.name} wants to join.`, "/admin/restaurants");
   });
 }

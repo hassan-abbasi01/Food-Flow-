@@ -17,9 +17,9 @@ type Assignment = NonNullable<Awaited<ReturnType<typeof getRiderHome>>["assignme
 export function OfferCard({ assignment: { id, expiresAt, order } }: { assignment: Assignment }) {
   const km = distanceMetres([order.restaurant.lat, order.restaurant.lng], [order.lat, order.lng]) / 1000;
   return (
-    <section aria-label="Delivery request" className="animate-rise rounded-3xl bg-white p-6 shadow-lift ring-4 ring-brand-200">
-      <p className="font-semibold text-brand-700"><Countdown until={expiresAt} /></p>
-      <h2 className="mt-1 text-3xl font-bold">Earn {formatMoney(order.riderPayout)}</h2>
+    <section aria-label="Delivery request" className="animate-rise rounded-md border border-ink bg-white p-8 shadow-lift-strong">
+      <p className="eyebrow"><Countdown until={expiresAt} /></p>
+      <h2 className="mt-1 text-3xl font-medium">Earn {formatMoney(order.riderPayout)}</h2>
       <p className="mt-3">Pick up from <strong>{order.restaurant.name}</strong>, {order.restaurant.area}</p>
       <p>Deliver to <strong>{order.area}</strong>, {km.toFixed(1)} km away in a straight line</p>
       <div className="mt-6 grid grid-cols-2 gap-3">
@@ -51,33 +51,33 @@ export function ActiveDelivery({ assignment, live }: { assignment: Assignment; l
   ];
 
   return (
-    <section aria-label="Active delivery" className="overflow-hidden rounded-3xl bg-white shadow-card lg:grid lg:grid-cols-[1.4fr_1fr]">
+    <section aria-label="Active delivery" className="overflow-hidden rounded-md bg-white border border-line lg:grid lg:grid-cols-[1.4fr_1fr]">
       <div className="relative isolate h-80 lg:h-auto lg:min-h-[36rem]">
         <DeliveryMap restaurant={{ name: restaurant.name, position: restaurantAt }} customer={{ name: order.customerName, position: customerAt }} rider={live ? { name: "You", position: live.position } : undefined} ahead={live?.ahead} />
       </div>
-      <div className="p-5 sm:p-6">
+      <div className="p-5 sm:p-8">
         <p className="text-sm text-ink-soft">Order #{orderCode(order.number)}</p>
-        <h2 className="mt-1 text-2xl font-bold">{step.heading}</h2>
+        <h2 className="mt-1 text-2xl font-medium">{step.heading}</h2>
         {toCustomer && live?.etaMinutes && <p className="mt-1 text-ink-soft">About {live.etaMinutes} min, {(live.metresLeft! / 1000).toFixed(1)} km left (estimate)</p>}
-        <div className="mt-4 flex gap-1.5" role="img" aria-label={`Step ${step.number} of 4`}>{[1, 2, 3, 4].map((n) => <span key={n} className={cn("h-1.5 flex-1 rounded-full", n <= step.number ? "bg-brand-600" : "bg-line")} />)}</div>
+        <div className="mt-4 flex gap-1.5" role="img" aria-label={`Step ${step.number} of 4`}>{[1, 2, 3, 4].map((n) => <span key={n} className={cn("h-1.5 flex-1 rounded-xs", n <= step.number ? "bg-ink" : "bg-line")} />)}</div>
         <ol className="mt-6 space-y-4">
           {places.map(({ icon: Icon, label, name, address, phone, active }) => (
             <li key={label} className="flex gap-4">
-              <span className={cn("grid size-11 shrink-0 place-items-center rounded-full", active ? "bg-brand-600 text-white" : "bg-ink/8")}><Icon className="size-5" aria-hidden="true" /></span>
-              <div className="flex-1"><p className="text-sm text-ink-soft">{label}</p><p className="font-bold">{name}</p><p className="text-sm">{address}</p></div>
-              <a href={`tel:${phone}`} aria-label={`Call ${name}`} className="grid size-11 place-items-center rounded-full border border-line hover:border-ink/40"><Phone className="size-4" /></a>
+              <span className={cn("grid size-11 shrink-0 place-items-center rounded-full", active ? "bg-ink text-white" : "border border-line")}><Icon className="size-5" aria-hidden="true" /></span>
+              <div className="flex-1"><p className="text-sm text-ink-soft">{label}</p><p className="font-medium">{name}</p><p className="text-sm">{address}</p></div>
+              <a href={`tel:${phone}`} aria-label={`Call ${name}`} className="grid size-11 place-items-center rounded-full border border-line hover:border-ink"><Phone className="size-4" /></a>
             </li>
           ))}
         </ol>
-        <ul className="mt-5 rounded-xl bg-paper px-4 py-3 text-sm">{order.items.map((item) => <li key={item.id}>{item.quantity} × {item.name}{item.options.length > 0 && ` (${item.options.join(", ")})`}</li>)}</ul>
-        {order.note && <p className="mt-3 rounded-xl bg-warn-soft px-4 py-3 text-sm"><strong>Customer note:</strong> {order.note}</p>}
-        <p className="mt-4 flex items-baseline justify-between border-t border-line pt-4"><span className="text-ink-soft">Cash to collect</span><span className="text-2xl font-bold">{formatMoney(order.payment?.status === "COD_PENDING" ? order.total : 0)}</span></p>
+        <ul className="mt-5 rounded-sm border border-line px-4 py-3 text-sm">{order.items.map((item) => <li key={item.id}>{item.quantity} × {item.name}{item.options.length > 0 && ` (${item.options.join(", ")})`}</li>)}</ul>
+        {order.note && <p className="mt-3 rounded-sm border border-accent-yellow bg-white px-4 py-3 text-sm"><strong>Customer note:</strong> {order.note}</p>}
+        <p className="mt-4 flex items-baseline justify-between border-t border-line pt-4"><span className="text-ink-soft">Cash to collect</span><span className="text-2xl font-medium">{formatMoney(order.payment?.status === "COD_PENDING" ? order.total : 0)}</span></p>
         <div className="mt-5 grid gap-3">
           <ActionButton size="lg" action={riderStep.bind(null, step.step, assignment.id)} confirm={step.step === "deliver" ? `Did you hand over the food and collect ${formatMoney(order.total)}?` : undefined} success={step.step === "deliver" ? "Delivery finished. Well done!" : undefined}>{step.action}</ActionButton>
           <a
             href={`https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${live ? live.position.join(",") : ""};${target.join(",")}`}
             target="_blank" rel="noreferrer"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-line font-semibold hover:border-ink/40"
+            className="inline-flex h-12.5 items-center justify-center gap-2 rounded-sm border border-line font-medium hover:border-ink"
           >
             <Navigation className="size-4" aria-hidden="true" /> Open directions
           </a>

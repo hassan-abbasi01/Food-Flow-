@@ -15,7 +15,7 @@ export function AddressList({ addresses }: { addresses: SavedAddress[] }) {
       <ul className="divide-y divide-line">
         {addresses.map((address) => (
           <li key={address.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-            <div><p className="font-semibold">{address.label}</p><p className="text-sm text-ink-soft">{address.line}, {address.area}, {address.city}</p><p className="text-sm text-ink-soft">{address.phone}</p></div>
+            <div><p className="font-medium">{address.label}</p><p className="text-sm text-ink-soft">{address.line}, {address.area}, {address.city}</p><p className="text-sm text-ink-soft">{address.phone}</p></div>
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={() => setEditing(address)}>Edit</Button>
               <ActionButton variant="danger" size="sm" action={() => deleteAddress(address.id)} confirm="Delete this address?">Delete</ActionButton>

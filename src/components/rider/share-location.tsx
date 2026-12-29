@@ -33,14 +33,17 @@ export function ShareLocation({ delivering }: { delivering: boolean }) {
     let sending = false;
 
     async function send() {
-      // Never resend an old reading: the customer must see when the GPS has stopped.
-      if (!latest || sending || Date.now() - sentAt < every || Date.now() - latest.timestamp > 30_000) return;
+      const reading = latest;
+      // Never send an old reading: the customer must see when the GPS has stopped.
+      // The one second lets the timer below pass, as it can run a moment early.
+      if (!reading || sending || Date.now() - sentAt < every - 1_000 || Date.now() - reading.timestamp > 30_000) return;
       sending = true;
       sentAt = Date.now();
-      const { latitude, longitude, accuracy } = latest.coords;
+      const { latitude, longitude, accuracy } = reading.coords;
       try {
         const response = await fetch("/api/rider/location", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: latitude, lng: longitude, accuracy }) });
         setState(response.ok ? "sharing" : "problem");
+        if (response.ok && latest === reading) latest = null; // each reading is sent once
         if (response.ok && delivering) router.refresh();
       } catch {
         setState("problem");
@@ -59,6 +62,7 @@ export function ShareLocation({ delivering }: { delivering: boolean }) {
     );
     // A rider who stands still gets no new readings, so ask again now and then.
     const timer = setInterval(() => {
+      void send(); // a reading that came too soon after the last one is still waiting
       navigator.geolocation.getCurrentPosition((position) => { latest = position; void send(); }, () => {}, { enableHighAccuracy: delivering, maximumAge: 5_000, timeout: 10_000 });
     }, every);
     return () => {
@@ -69,7 +73,7 @@ export function ShareLocation({ delivering }: { delivering: boolean }) {
 
   const bad = state === "denied" || state === "problem";
   return (
-    <p role="status" className={cn("mb-5 flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-medium", bad ? "bg-warn-soft text-warn" : "bg-good-soft text-good")}>
+    <p role="status" className={cn("mb-5 flex items-center gap-2 rounded-sm border bg-white px-4 py-3 text-sm font-medium", bad ? "border-accent-yellow" : "border-accent-green")}>
       {bad ? <MapPinOff className="size-4 shrink-0" aria-hidden="true" /> : <MapPin className="size-4 shrink-0" aria-hidden="true" />}{text[state]}
     </p>
   );

@@ -57,19 +57,19 @@ export function AreaChart({ title, points, money = false }: { title: string; poi
           {[0, 50, 100].map((top) => (
             <div key={top} className="absolute inset-x-0 h-px bg-line" style={{ top: `${top}%` }} />
           ))}
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible text-brand-600" aria-hidden="true">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible text-accent-blue" aria-hidden="true">
             <polygon points={`0,100 ${line} 100,100`} fill="currentColor" opacity="0.1" />
             <polyline points={line} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           </svg>
           {active !== null && <div className="absolute inset-y-0 w-px bg-ink/30" style={{ left: `${x(active)}%` }} />}
           <span
-            className="absolute size-3 -translate-1/2 rounded-full border-2 border-white bg-brand-600"
+            className="absolute size-3 -translate-1/2 rounded-full border-2 border-white bg-accent-blue"
             style={{ left: `${x(shown)}%`, top: `${y(points[shown].value)}%` }}
           />
           {active !== null && (
             <div
               role="status"
-              className="pointer-events-none absolute z-10 rounded-lg bg-ink px-3 py-1.5 text-xs whitespace-nowrap text-white"
+              className="pointer-events-none absolute z-10 rounded-sm bg-ink px-3 py-1.5 text-xs whitespace-nowrap text-white"
               style={{
                 left: `${x(active)}%`,
                 top: `${y(points[active].value)}%`,

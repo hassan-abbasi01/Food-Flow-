@@ -59,6 +59,12 @@ enum AssignmentStatus {
   COMPLETED
 }
 
+enum EmailStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
 // ---------- People and sign-in (Better Auth uses the first four) ----------
 
 model User {
@@ -173,6 +179,7 @@ model Restaurant {
   phone           String
   address         String
   area            String
+  city            String         @default("Islamabad")
   lat             Float
   lng             Float
   /// Minutes after midnight, Pakistan time. Closing may be after midnight (e.g. 1500 = 1 AM).
@@ -322,6 +329,7 @@ model Order {
   payment     Payment?
   assignments RiderAssignment[]
   review      Review?
+  emails      Email[]
 
   @@unique([customerId, idempotencyKey])
   @@index([customerId, createdAt])
@@ -445,6 +453,26 @@ model Notification {
   createdAt DateTime  @default(now())
 
   @@index([userId, readAt, createdAt])
+}
+
+/// Emails wait here until they are sent, so a mail server problem never loses one.
+model Email {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind      String
+  to        String
+  subject   String
+  body      String
+  status    EmailStatus @default(QUEUED)
+  attempts  Int         @default(0)
+  error     String      @default("")
+  nextTryAt DateTime    @default(now())
+  sentAt    DateTime?
+  createdAt DateTime    @default(now())
+
+  @@unique([orderId, kind])
+  @@index([status, nextTryAt])
 }
 
 model Review {

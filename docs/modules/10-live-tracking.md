@@ -1,10 +1,30 @@
 # Module 10: GPS and live tracking
 
-**Status:** Done (28 December 2026). Not yet tried on a real phone
+**Status:** Done (updated 29 December 2026). Not yet tried on a real phone
+
+## In simple words
+
+The customer sees the real rider moving on a map.
 
 ## Goal
 
 Customers follow the real rider on a map.
+
+## Technology
+
+| Technology | Why it is used here |
+|---|---|
+| Geolocation API | Gives the rider's position |
+| Leaflet and OpenStreetMap | Draw the map, free of charge |
+| OSRM | Finds the road and the time |
+| Polling | The page asks for the new position every 6 seconds |
+
+## How it works
+
+1. The rider's phone sends its position to `/api/rider/location`
+2. Only the latest position is kept
+3. The customer's page shows it and the road that is left
+4. With no new position for a minute, the map says when the rider was last seen
 
 ## Screens
 
@@ -30,6 +50,14 @@ Customers follow the real rider on a map.
 - Going offline deletes the position
 
 ## Security
+
+| Danger | Protection |
+|---|---|
+| Strangers follow a rider | Only that order's customer and admins can see the position, during the delivery only |
+| Another website sends a false position | The server accepts requests only from our own pages |
+| Private data sent to the map service | Only coordinates are sent, never names or phones |
+
+Also:
 
 - Only that order's customer, its rider and admins can see the position, and only during the delivery
 - Positions are refused from riders who are not approved and online

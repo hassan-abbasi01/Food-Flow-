@@ -28,15 +28,15 @@ export default async function AdminReportsPage() {
           <StatTile label="Platform keeps" value={formatMoney(income)} note={`From ${totals._count} orders`} icon={<ClipboardList />} />
         </div>
         <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
-          <section className={panelCard}><h2 className="mb-6 text-xl font-bold">Food sales per day, last 7 days</h2><AreaChart title="Food sales per day in rupees" points={days.map((d) => ({ label: d.label, value: d.sales }))} money /></section>
-          <section className={panelCard}><h2 className="mb-5 text-xl font-bold">Orders by status</h2><BarList items={byStatus.map((s) => ({ label: statusLabel[s.status], value: s._count }))} /></section>
+          <section className={panelCard}><h2 className="mb-6 text-xl font-medium">Food sales per day, last 7 days</h2><AreaChart title="Food sales per day in rupees" points={days.map((d) => ({ label: d.label, value: d.sales }))} money /></section>
+          <section className={panelCard}><h2 className="mb-5 text-xl font-medium">Orders by status</h2><BarList items={byStatus.map((s) => ({ label: statusLabel[s.status], value: s._count }))} /></section>
         </div>
         <section className={panelCard}>
-          <h2 className="mb-2 text-xl font-bold">Sales by restaurant</h2>
+          <h2 className="mb-2 text-xl font-medium">Sales by restaurant</h2>
           <DataTable label="Sales by restaurant" empty="No delivered orders yet." columns={[{ name: "Restaurant" }, { name: "Orders", right: true }, { name: "Food sales", right: true }, { name: "Commission", right: true }]} rows={byRestaurant.map((r) => ({ key: r.restaurantId, cells: [r.name, r._count, formatMoney(r._sum.subtotal ?? 0), formatMoney(r._sum.commission ?? 0)] }))} />
         </section>
         <section className={panelCard}>
-          <h2 className="mb-2 text-xl font-bold">Admin activity</h2>
+          <h2 className="mb-2 text-xl font-medium">Admin activity</h2>
           <DataTable label="Admin activity" empty="No admin changes yet." columns={[{ name: "Time" }, { name: "Admin" }, { name: "Action" }, { name: "Details" }]} rows={audit.map((a) => ({ key: a.id, cells: [formatDateTime(a.createdAt), a.admin.name, a.action, a.target] }))} />
         </section>
       </div>

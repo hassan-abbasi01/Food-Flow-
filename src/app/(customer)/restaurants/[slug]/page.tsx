@@ -19,20 +19,19 @@ export default async function RestaurantPage({ params }: Props) {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-char text-white">
-        <Image src={restaurant.image} alt="" fill preload sizes="100vw" className="-z-20 object-cover" />
-        <div className="absolute inset-0 -z-10 bg-linear-to-r from-black/90 via-black/65 to-black/20" />
-        <div className="mx-auto max-w-7xl animate-rise px-4 py-12 sm:px-6 sm:py-16">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{restaurant.name}</h1>
-            <Badge tone={restaurant.isOpen ? "good" : "neutral"} className={restaurant.isOpen ? "" : "bg-white text-ink"}>{restaurant.isOpen ? "Open now" : "Closed"}</Badge>
-          </div>
-          <p className="mt-2 text-lg text-white/85">{restaurant.tagline}</p>
-          <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_svg]:size-4">
-            <li><Star className="fill-amber-400 text-amber-400" aria-hidden="true" />{restaurant.rating === null ? "New restaurant" : `${restaurant.rating} (${restaurant.reviewCount} ${restaurant.reviewCount === 1 ? "review" : "reviews"})`}</li>
+      <section className="mx-auto grid max-w-page items-center gap-8 px-4 py-8 sm:grid-cols-2 sm:px-8 lg:py-12">
+        <div className="animate-rise max-sm:order-last">
+          <Badge tone={restaurant.isOpen ? "good" : "neutral"}>{restaurant.isOpen ? "Open now" : "Closed"}</Badge>
+          <h1 className="mt-4 text-4xl font-semibold lg:text-5xl">{restaurant.name}</h1>
+          <p className="mt-3 text-xl text-body">{restaurant.tagline}</p>
+          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_svg]:size-4">
+            <li><Star className="fill-accent-yellow text-accent-yellow" aria-hidden="true" />{restaurant.rating === null ? "New restaurant" : `${restaurant.rating} (${restaurant.reviewCount} ${restaurant.reviewCount === 1 ? "review" : "reviews"})`}</li>
             <li><Clock aria-hidden="true" />{restaurant.etaMinutes[0]} to {restaurant.etaMinutes[1]} min</li>
             <li><MapPin aria-hidden="true" />{restaurant.area}</li>
           </ul>
+        </div>
+        <div className="relative aspect-video overflow-hidden rounded-md bg-ink">
+          <Image src={restaurant.image} alt="" fill preload sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
         </div>
       </section>
       <RestaurantMenu restaurant={restaurant} />

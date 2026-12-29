@@ -1,6 +1,7 @@
 "use client";
 
 import { LocationField } from "@/components/map/location-field";
+import { CityField } from "@/components/ui/city-field";
 import { Field, Input } from "@/components/ui/field";
 import { ServerForm } from "@/components/ui/server-form";
 import type { AddressInput } from "@/lib/validation";
@@ -18,7 +19,7 @@ export function AddressForm({ address, onDone }: { address?: SavedAddress; onDon
       <Field label="House and street"><Input name="line" autoComplete="street-address" defaultValue={address?.line} required minLength={5} maxLength={160} /></Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Area"><Input name="area" placeholder="G-9" defaultValue={address?.area} required minLength={2} maxLength={60} /></Field>
-        <Field label="City"><Input name="city" autoComplete="address-level2" defaultValue={address?.city ?? "Islamabad"} required maxLength={60} /></Field>
+        <CityField value={address?.city} />
       </div>
       <LocationField initial={address ? [address.lat, address.lng] : null} />
     </ServerForm>

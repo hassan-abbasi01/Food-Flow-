@@ -6,7 +6,7 @@ const pages: [Person | null, string[]][] = [
   ["customer", ["/checkout", "/orders", "/account", "/notifications", "/partner"]],
   ["owner", ["/owner", "/owner/menu", "/owner/orders", "/owner/analytics", "/owner/settings"]],
   ["rider2", ["/rider", "/rider/history", "/rider/profile"]],
-  ["admin", ["/admin", "/admin/orders?view=all", "/admin/restaurants", "/admin/riders", "/admin/users", "/admin/payments", "/admin/reports", "/admin/settings"]],
+  ["admin", ["/admin", "/admin?period=all", "/admin/orders?view=all", "/admin/restaurants", "/admin/riders", "/admin/users", "/admin/payments", "/admin/emails", "/admin/reports", "/admin/settings"]],
 ];
 
 for (const [person, paths] of pages) {

@@ -18,10 +18,10 @@ export function OnlineSwitch({ online }: { online: boolean }) {
         const result = await setOnline(!online);
         if (!result.ok) toast(result.error);
       })}
-      className={cn("mb-4 flex w-full items-center justify-between rounded-3xl px-6 py-5 text-left text-white transition-colors disabled:opacity-70", online ? "bg-good" : "bg-char-soft")}
+      className="mb-4 flex w-full items-center justify-between rounded-md border border-line bg-white px-6 py-5 text-left transition hover:border-ink disabled:opacity-70"
     >
-      <span><span className="block font-display text-2xl font-bold">{online ? "You are online" : "You are offline"}</span><span className="text-sm text-white/85">{online ? "Tap to stop getting orders" : "Tap to start getting orders"}</span></span>
-      <span className="flex h-9 w-16 shrink-0 items-center rounded-full bg-black/25 p-1"><span className={cn("size-7 rounded-full bg-white transition-transform", online && "translate-x-7")} /></span>
+      <span><span className="block text-2xl font-medium">{online ? "You are online" : "You are offline"}</span><span className="text-sm text-ink-soft">{online ? "Tap to stop getting orders" : "Tap to start getting orders"}</span></span>
+      <span className={cn("flex h-9 w-16 shrink-0 items-center rounded-sm p-1 transition-colors", online ? "bg-accent-green" : "bg-mute")}><span className={cn("size-7 rounded-xs transition-transform", online ? "translate-x-7 bg-ink" : "bg-white")} /></span>
     </button>
   );
 }

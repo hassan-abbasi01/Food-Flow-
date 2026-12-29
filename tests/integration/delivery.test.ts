@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { verifyPassword } from "better-auth/crypto";
 import { db } from "@/server/db";
-import { assignRider, setRestaurantStatus, setRiderStatus, setUserSuspended, stopOrder } from "@/server/services/admin";
+import { assignRider, createRestaurant, resetOwnerPassword, setRestaurantStatus, setRiderStatus, setUserSuspended, stopOrder } from "@/server/services/admin";
 import { applyAsRestaurant, applyAsRider } from "@/server/services/account";
 import { runDispatch } from "@/server/services/dispatch";
 import { listNotifications } from "@/server/services/notifications";
@@ -146,12 +147,26 @@ describe("delivery and tracking", () => {
   });
 });
 
+describe("two cities", () => {
+  it("offers an order only to riders of the restaurant's city, even when another is nearer", async () => {
+    const nearButPindi = await rider(NEAR, { city: "Rawalpindi" });
+    const orderId = await readyOrder(s, c);
+    await runDispatch();
+    expect(await open(orderId)).toBeNull();
+    const local = await rider(FAR);
+    await runDispatch();
+    expect((await open(orderId))?.riderId).toBe(local.profile.id);
+    expect(await db.riderAssignment.count({ where: { riderId: nearButPindi.profile.id } })).toBe(0);
+  });
+});
+
 describe("applications and suspension", () => {
   it("changes the role only after an admin approves", async () => {
     const [admin, a, b] = [await person("ADMIN"), await person("CUSTOMER"), await person("CUSTOMER")];
-    await applyAsRider(a, { phone: "0300 1234567", city: "Lahore", vehicle: "Bike", plate: "LEA 123" });
-    await expect(applyAsRider(a, { phone: "0300 1234567", city: "Lahore", vehicle: "Bike", plate: "LEA 123" })).rejects.toThrow("already sent");
-    await applyAsRestaurant(b, { name: "Noon Cafe", tagline: "Good coffee", about: "A small coffee place", cuisines: "Cafe, Desserts", image: "/images/dessert.jpg", phone: "03001234567", address: "Shop 1, F-11", area: "F-11", lat: 33.68, lng: 72.99 });
+    await applyAsRider(a, { phone: "0300 1234567", city: "Rawalpindi", vehicle: "Bike", plate: "LEA 123" });
+    await expect(applyAsRider(a, { phone: "0300 1234567", city: "Rawalpindi", vehicle: "Bike", plate: "LEA 123" })).rejects.toThrow("already sent");
+    await expect(applyAsRider(b, { phone: "0300 1234567", city: "Lahore", vehicle: "Bike", plate: "LEA 123" })).rejects.toThrow("only serve");
+    await applyAsRestaurant(b, { name: "Noon Cafe", tagline: "Good coffee", about: "A small coffee place", cuisines: "Cafe, Desserts", image: "/images/dessert.jpg", phone: "03001234567", address: "Shop 1, F-11", area: "F-11", city: "Islamabad", lat: 33.68, lng: 72.99 });
     expect((await db.user.findUniqueOrThrow({ where: { id: a.id } })).role).toBe("CUSTOMER");
 
     const profile = await db.riderProfile.findUniqueOrThrow({ where: { userId: a.id } });
@@ -170,5 +185,41 @@ describe("applications and suspension", () => {
     await setUserSuspended(admin, c.actor.id, true);
     expect(await db.session.count()).toBe(0);
     await expect(setUserSuspended(admin, admin.id, true)).rejects.toThrow("Admin accounts");
+  });
+});
+
+describe("an admin adds a restaurant", () => {
+  const input = { ownerName: "Bilal Khan", ownerEmail: " Bilal@Example.com ", name: "Noon Cafe", tagline: "Good coffee", about: "A small coffee place", cuisines: "Cafe", image: "/images/dessert.jpg", phone: "03001234567", address: "Shop 1, F-11", area: "F-11", city: "Islamabad", lat: 33.68, lng: 72.99 };
+  const works = async (email: string, password: string) =>
+    verifyPassword({ hash: (await db.account.findFirstOrThrow({ where: { user: { email } } })).password!, password });
+
+  it("makes a working owner account and an open restaurant", async () => {
+    const admin = await person("ADMIN");
+    const login = await createRestaurant(admin, input);
+    expect(login.email).toBe("bilal@example.com");
+    expect(await works(login.email, login.password)).toBe(true);
+    const cafe = await db.restaurant.findUniqueOrThrow({ where: { slug: "noon-cafe" }, include: { staff: { include: { user: true } } } });
+    expect(cafe.status).toBe("APPROVED");
+    expect(cafe.staff[0].user).toMatchObject({ role: "RESTAURANT_OWNER", name: "Bilal Khan" });
+    expect(JSON.stringify(await db.auditLog.findMany())).not.toContain(login.password);
+    await expect(createRestaurant(admin, { ...input, name: "Other" })).rejects.toThrow("already exists");
+    expect(await db.restaurant.count({ where: { name: "Other" } })).toBe(0);
+  });
+
+  it("replaces a lost password and signs the owner out", async () => {
+    const admin = await person("ADMIN");
+    const first = await createRestaurant(admin, input);
+    const cafe = await db.restaurant.findUniqueOrThrow({ where: { slug: "noon-cafe" }, include: { staff: true } });
+    await db.session.create({ data: { userId: cafe.staff[0].userId, token: "owner", expiresAt: new Date(Date.now() + 1e6) } });
+    const second = await resetOwnerPassword(admin, cafe.id);
+    expect(await works(first.email, first.password)).toBe(false);
+    expect(await works(first.email, second.password)).toBe(true);
+    expect(await db.session.count({ where: { userId: cafe.staff[0].userId } })).toBe(0);
+  });
+
+  it("refuses everyone else", async () => {
+    await expect(createRestaurant(s.owner, input)).rejects.toThrow("permission");
+    await expect(resetOwnerPassword(s.owner, s.restaurant.id)).rejects.toThrow("permission");
+    await expect(createRestaurant(c.actor, input)).rejects.toThrow("permission");
   });
 });

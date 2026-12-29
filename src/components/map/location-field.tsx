@@ -27,10 +27,10 @@ export function LocationField({ initial = null }: { initial?: LatLng | null }) {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-semibold">Place on the map</p>
+        <p className="text-sm font-medium">Place on the map</p>
         <Button variant="outline" size="sm" onClick={useMyLocation}><LocateFixed /> Use my location</Button>
       </div>
-      <div className="isolate mt-2 h-64 overflow-hidden rounded-xl border border-line"><PinMap value={value} onChange={setValue} /></div>
+      <div className="isolate mt-2 h-64 overflow-hidden rounded-sm border border-line"><PinMap value={value} onChange={setValue} /></div>
       <p role="status" className="mt-1.5 text-xs text-ink-soft">{value && message.startsWith("Tap") ? "Pin placed. Drag it to adjust." : message}</p>
       <input type="hidden" name="lat" value={value?.[0] ?? ""} />
       <input type="hidden" name="lng" value={value?.[1] ?? ""} />

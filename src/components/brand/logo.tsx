@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { cn } from "@/lib/cn";
 
 /** Original mark: a scooter whose delivery box is a steaming food dome. */
 export function LogoMark({ className }: { className?: string }) {
@@ -17,13 +16,11 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ inverted = false, href = "/" }: { inverted?: boolean; href?: string }) {
+export function Logo({ href = "/" }: { href?: string }) {
   return (
-    <Link href={href} className="flex shrink-0 items-center gap-2" aria-label="FoodFlow AI home">
-      <LogoMark className={cn("h-8 w-auto", inverted ? "text-white" : "text-brand-600")} />
-      <span className={cn("font-display text-xl font-extrabold tracking-tight", inverted ? "text-white" : "text-brand-600")}>
-        FoodFlow <span className={inverted ? "text-white/70" : "text-ink"}>AI</span>
-      </span>
+    <Link href={href} className="flex shrink-0 items-center gap-2 text-ink" aria-label="FoodFlow home">
+      <LogoMark className="h-8 w-auto" />
+      <span className="text-xl font-semibold">FoodFlow</span>
     </Link>
   );
 }

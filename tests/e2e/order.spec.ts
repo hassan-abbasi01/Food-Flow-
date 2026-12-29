@@ -74,6 +74,16 @@ test("one order goes from the customer to the kitchen, the rider and back", asyn
   await rider.context().setGeolocation({ latitude: 33.708, longitude: 73.044 });
   await expect.poll(() => marker.getAttribute("style"), { timeout: 30_000 }).not.toBe(before);
 
+  // The email was written when the restaurant accepted.
+  await admin.goto("/admin/emails");
+  await expect(admin.getByRole("row", { name: new RegExp(code) })).toContainText("customer@foodflow.test");
+
+  // The admin can go from a restaurant to its orders.
+  await admin.goto("/admin");
+  await admin.getByRole("link", { name: "Burger House" }).click();
+  await expect(admin.getByRole("heading", { name: "Orders of Burger House" })).toBeVisible();
+  await expect(admin.getByRole("row", { name: new RegExp(code) })).toBeVisible();
+
   // Admin sees it, then the rider finishes and the cash is recorded.
   await admin.goto("/admin/orders");
   await expect(admin.getByRole("row", { name: new RegExp(code) })).toContainText("Ahmed Khan");

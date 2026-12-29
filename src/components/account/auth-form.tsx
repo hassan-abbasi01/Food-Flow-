@@ -36,8 +36,8 @@ export function AuthForm({ mode, next }: { mode: "sign-in" | "sign-up"; next: st
       <FormError message={error} />
       <Button type="submit" size="lg" className="w-full" disabled={pending}>{signUp ? "Create account" : "Sign in"}</Button>
       <p className="text-center text-sm text-ink-soft">
-        {signUp ? "Already have an account? " : "New to FoodFlow AI? "}
-        <Link className="font-semibold text-brand-700 hover:underline" href={`/${signUp ? "sign-in" : "sign-up"}?next=${encodeURIComponent(next)}`}>{signUp ? "Sign in" : "Create an account"}</Link>
+        {signUp ? "Already have an account? " : "New to FoodFlow? "}
+        <Link className="font-medium text-accent-blue-deep hover:underline" href={`/${signUp ? "sign-in" : "sign-up"}?next=${encodeURIComponent(next)}`}>{signUp ? "Sign in" : "Create an account"}</Link>
       </p>
     </form>
   );

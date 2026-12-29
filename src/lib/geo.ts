@@ -1,6 +1,5 @@
 import type { LatLng } from "./types";
 
-export const ISLAMABAD: LatLng = [33.6995, 73.0363];
 const METRES_PER_DEGREE = 111_195;
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
 

@@ -1,10 +1,30 @@
 # Module 8: Rider panel
 
-**Status:** Done (28 December 2026)
+**Status:** Done (updated 29 December 2026)
+
+## In simple words
+
+A separate panel for the delivery person, made for a phone.
 
 ## Goal
 
 Riders accept work and complete deliveries from a phone.
+
+## Technology
+
+| Technology | Why it is used here |
+|---|---|
+| Browser Geolocation | Reads the phone's real GPS, after the rider allows it |
+| Polling | The page asks for new work every 5 seconds |
+| Leaflet | Shows the way to the restaurant and the customer |
+
+## How it works
+
+1. An admin approves the rider once
+2. The rider goes online
+3. When food is ready nearby, a request appears with a countdown
+4. The rider presses **Accept** or **Reject**
+5. After accepting: arrive, confirm pickup, start delivery, confirm delivery
 
 ## Screens
 
@@ -30,6 +50,15 @@ Riders accept work and complete deliveries from a phone.
 - Pay per delivery is fixed when the order is placed
 
 ## Security
+
+| Danger | Protection |
+|---|---|
+| Taking another rider's job | Every step checks that the job belongs to this rider |
+| Collecting customers' addresses | Full details appear only after accepting, and disappear when the job ends |
+| Work by a person who is not approved | Only approved riders can go online |
+| Being followed after work | Going offline deletes the saved position |
+
+Also:
 
 - Every step checks that the job belongs to this rider
 - Before accepting, the rider sees only the area

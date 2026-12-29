@@ -10,7 +10,7 @@ export function RiderNav() {
   const pathname = usePathname();
   return (
     <nav aria-label="Rider panel" className="mt-5 flex gap-1">
-      {links.map(({ href, label }) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className={cn("flex h-11 items-center rounded-xl px-4 text-sm font-semibold", pathname === href ? "bg-brand-600" : "text-white/75 hover:bg-white/10")}>{label}</Link>)}
+      {links.map(({ href, label }) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined} className={cn("flex h-11 items-center rounded-sm px-4 text-sm font-medium", pathname === href ? "bg-ink/5 text-ink" : "text-ink-soft hover:bg-ink/5")}>{label}</Link>)}
     </nav>
   );
 }

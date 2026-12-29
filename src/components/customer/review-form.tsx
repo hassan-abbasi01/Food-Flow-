@@ -7,10 +7,10 @@ import { reviewOrder } from "@/server/actions";
 function Rating({ name, label }: { name: string; label: string }) {
   return (
     <fieldset>
-      <legend className="mb-1.5 text-sm font-semibold">{label}</legend>
+      <legend className="mb-1.5 text-sm font-medium">{label}</legend>
       <div className="flex gap-2">
         {[1, 2, 3, 4, 5].map((value) => (
-          <label key={value} className="grid size-11 cursor-pointer place-items-center rounded-xl border-2 border-line font-bold transition has-checked:border-amber-400 has-checked:bg-amber-100 has-focus-visible:outline-2">
+          <label key={value} className="grid size-11 cursor-pointer place-items-center rounded-sm border-2 border-line font-medium transition has-checked:border-ink has-checked:bg-accent-yellow has-focus-visible:outline-2">
             <input type="radio" name={name} value={value} required className="sr-only" aria-label={`${value} of 5`} />{value}
           </label>
         ))}

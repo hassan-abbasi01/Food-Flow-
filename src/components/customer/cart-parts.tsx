@@ -13,9 +13,9 @@ export function CartLines() {
     <ul className="divide-y divide-line">
       {cart.lines.map((line) => (
         <li key={line.key} className="flex items-center gap-3 py-4 first:pt-0">
-          <Image src={line.image} alt="" width={64} height={64} className="size-16 rounded-xl object-cover" />
+          <Image src={line.image} alt="" width={64} height={64} className="size-16 rounded-sm object-cover" />
           <div className="min-w-0 flex-1">
-            <p className="leading-tight font-semibold">{line.name}</p>
+            <p className="leading-tight font-medium">{line.name}</p>
             {line.options.length > 0 && <p className="mt-0.5 text-xs text-ink-soft">{line.options.map((o) => o.name).join(", ")}</p>}
             <p className="mt-1 text-sm text-ink-soft">{formatMoney(line.price)}</p>
           </div>
@@ -32,7 +32,7 @@ export function CartTotals() {
     <dl className="space-y-2 border-t border-line pt-4 text-sm">
       <div className="flex justify-between"><dt className="text-ink-soft">Subtotal</dt><dd>{formatMoney(totals.subtotal)}</dd></div>
       <div className="flex justify-between"><dt className="text-ink-soft">Delivery fee</dt><dd>{totals.deliveryFee === 0 ? "Free" : formatMoney(totals.deliveryFee)}</dd></div>
-      <div className="flex justify-between pt-2 text-lg font-bold"><dt>Total</dt><dd>{formatMoney(totals.total)}</dd></div>
+      <div className="flex justify-between pt-2 text-xl font-medium"><dt>Total</dt><dd>{formatMoney(totals.total)}</dd></div>
     </dl>
   );
 }
@@ -40,8 +40,8 @@ export function CartTotals() {
 export function EmptyCart() {
   return (
     <div className="py-8 text-center">
-      <ShoppingBag className="mx-auto size-10 text-brand-600" strokeWidth={1.5} aria-hidden="true" />
-      <p className="mt-4 text-lg font-bold">Your cart is empty</p>
+      <ShoppingBag className="mx-auto size-10 text-ink" strokeWidth={1.5} aria-hidden="true" />
+      <p className="mt-4 text-xl font-medium">Your cart is empty</p>
       <p className="mt-1 text-sm text-ink-soft">Add something tasty to get started.</p>
       <ButtonLink href="/restaurants" variant="outline" className="mt-5">Browse restaurants</ButtonLink>
     </div>

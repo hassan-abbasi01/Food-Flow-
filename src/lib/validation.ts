@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MAX_QUANTITY } from "./cart";
+import { cities, cityNames } from "./cities";
 import { photos } from "./photos";
 
 /** The same rules run in the browser forms and, more importantly, on the server. */
@@ -15,13 +16,14 @@ const lat = z.coerce.number().min(-90).max(90);
 const lng = z.coerce.number().min(-180).max(180);
 const money = z.coerce.number().int("Use whole rupees").min(0).max(1_000_000);
 const photo = z.enum(photos);
+const city = z.enum(cities, `We only serve ${cityNames}`);
 const minute = z.number().int().min(0).max(2880);
 
 export const addressSchema = z.object({
   label: text("Label", 1, 30),
   line: text("Address", 5, 160),
   area: text("Area", 2, 60),
-  city: text("City", 2, 60),
+  city,
   phone,
   lat,
   lng,
@@ -53,7 +55,7 @@ export const reviewSchema = z.object({
 
 export const riderSchema = z.object({
   phone,
-  city: text("City", 2, 60),
+  city,
   vehicle: text("Vehicle", 2, 60),
   plate: text("Plate number", 3, 20),
 });
@@ -70,10 +72,17 @@ const restaurantFields = {
   phone,
   address: text("Address", 5, 160),
   area: text("Area", 2, 60),
+  city,
   lat,
   lng,
 };
 export const restaurantApplicationSchema = z.object(restaurantFields);
+/** An admin adds the restaurant and makes the owner's account together. */
+export const newRestaurantSchema = z.object({
+  ...restaurantFields,
+  ownerName: text("Owner's name", 2, 60),
+  ownerEmail: z.string().trim().toLowerCase().max(120).pipe(z.email("Enter a real email address")),
+});
 export const restaurantSettingsSchema = z.object({
   ...restaurantFields,
   opensAt: minute.max(1439),

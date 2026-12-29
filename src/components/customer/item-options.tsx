@@ -27,18 +27,18 @@ export function ItemOptions({ item, onClose, onAdd }: { item: MenuItemView; onCl
 
   return (
     <Dialog open onClose={onClose} title={item.name}>
-      <Image src={item.image} alt="" width={440} height={200} className="h-40 w-full rounded-2xl object-cover" />
+      <Image src={item.image} alt="" width={440} height={200} className="h-40 w-full rounded-md object-cover" />
       <p className="mt-3 text-ink-soft">{item.description}</p>
       {item.optionGroups.map((group) => {
         const single = group.minChoices === 1 && group.maxChoices === 1;
         return (
           <fieldset key={group.id} className="mt-5">
-            <legend className="mb-2 flex w-full items-baseline justify-between font-bold">{group.name} <span className="text-xs font-normal text-ink-soft">{rule(group)}</span></legend>
+            <legend className="mb-2 flex w-full items-baseline justify-between font-medium">{group.name} <span className="text-xs font-normal text-ink-soft">{rule(group)}</span></legend>
             {group.options.map((option) => {
               const checked = chosen.includes(option.id);
               return (
                 <label key={option.id} className="flex cursor-pointer items-center gap-3 border-b border-line py-3 has-disabled:opacity-50">
-                  <input type={single ? "radio" : "checkbox"} name={group.id} checked={checked} disabled={!single && !checked && count(group) >= group.maxChoices} onChange={() => toggle(group, option.id, single)} className="size-5 accent-brand-600" />
+                  <input type={single ? "radio" : "checkbox"} name={group.id} checked={checked} disabled={!single && !checked && count(group) >= group.maxChoices} onChange={() => toggle(group, option.id, single)} className="size-5 accent-ink" />
                   <span className="flex-1">{option.name}</span>
                   <span className="text-sm text-ink-soft">{option.price ? `+ ${formatMoney(option.price)}` : "Included"}</span>
                 </label>

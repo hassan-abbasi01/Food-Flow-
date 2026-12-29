@@ -1,12 +1,14 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import type { OrderStatus } from "@/lib/types";
 import type { AddressInput, MenuItemInput, PlaceOrderInput, RestaurantSettingsInput } from "@/lib/validation";
 import { run } from "./run";
 import * as account from "./services/account";
 import * as admin from "./services/admin";
+import { sendQueuedEmails } from "./services/emails";
 import { markAllRead } from "./services/notifications";
 import * as orders from "./services/orders";
 import * as restaurants from "./services/restaurants";
@@ -64,6 +66,8 @@ export async function readNotifications() {
 
 // Restaurant owner
 export async function advanceOrder(orderId: string, from: OrderStatus) {
+  // The owner does not wait for the mail server.
+  if (from === "PENDING") after(() => sendQueuedEmails());
   return change((actor) => restaurants.advanceOrder(actor, id.parse(orderId), from));
 }
 export async function rejectOrder(orderId: string, reason: string) {
@@ -109,6 +113,12 @@ const decision = z.enum(["APPROVED", "REJECTED", "SUSPENDED"]);
 export type Decision = z.infer<typeof decision>;
 export async function setRestaurantStatus(restaurantId: string, status: Decision) {
   return change((actor) => admin.setRestaurantStatus(actor, id.parse(restaurantId), decision.parse(status)));
+}
+export async function createRestaurant(input: unknown) {
+  return change((actor) => admin.createRestaurant(actor, input));
+}
+export async function resetOwnerPassword(restaurantId: string) {
+  return change((actor) => admin.resetOwnerPassword(actor, id.parse(restaurantId)));
 }
 export async function setRiderStatus(riderId: string, status: Decision) {
   return change((actor) => admin.setRiderStatus(actor, id.parse(riderId), decision.parse(status)));

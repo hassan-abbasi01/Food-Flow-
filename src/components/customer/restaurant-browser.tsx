@@ -3,6 +3,7 @@
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { cities, type City } from "@/lib/cities";
 import { cn } from "@/lib/cn";
 import { emptyFilter, filterRestaurants, filterToParams, type RestaurantFilter, type SortKey } from "@/lib/restaurant-filter";
 import type { RestaurantSummary } from "@/lib/types";
@@ -15,7 +16,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={cn("h-10 shrink-0 rounded-full border px-4 text-sm font-semibold transition", active ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-ink/40")}
+      className={cn("h-10 shrink-0 rounded-sm border px-4 text-sm font-medium transition", active ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-ink")}
     >
       {children}
     </button>
@@ -45,12 +46,19 @@ export function RestaurantBrowser({ restaurants, initial }: { restaurants: Resta
             value={filter.query}
             onChange={(event) => change({ query: event.target.value })}
             placeholder="Search by restaurant, food or area"
-            className="h-13 w-full rounded-2xl border border-line bg-white pr-4 pl-12"
+            className="h-12.5 w-full rounded-sm border border-line bg-white pr-4 pl-12"
           />
         </label>
-        <label className="flex items-center gap-3 text-sm font-semibold">
+        <label className="flex items-center gap-3 text-sm font-medium">
+          City
+          <select value={filter.city ?? ""} onChange={(event) => change({ city: (event.target.value || null) as City | null })} className="h-12.5 flex-1 rounded-sm border border-line bg-white px-4 text-base font-normal">
+            <option value="">Both cities</option>
+            {cities.map((city) => <option key={city}>{city}</option>)}
+          </select>
+        </label>
+        <label className="flex items-center gap-3 text-sm font-medium">
           Sort by
-          <select value={filter.sort} onChange={(event) => change({ sort: event.target.value as SortKey })} className="h-13 flex-1 rounded-2xl border border-line bg-white px-4 font-medium">
+          <select value={filter.sort} onChange={(event) => change({ sort: event.target.value as SortKey })} className="h-12.5 flex-1 rounded-sm border border-line bg-white px-4 text-base font-normal">
             <option value="recommended">Recommended</option>
             <option value="rating">Highest rated</option>
             <option value="fastest">Fastest</option>
@@ -72,8 +80,8 @@ export function RestaurantBrowser({ restaurants, initial }: { restaurants: Resta
           {results.map((restaurant) => <RestaurantCard key={restaurant.slug} restaurant={restaurant} />)}
         </div>
       ) : (
-        <div className="mt-4 rounded-3xl bg-white px-6 py-16 text-center shadow-card">
-          <h2 className="text-xl font-bold">No restaurants match</h2>
+        <div className="mt-4 rounded-md bg-white px-6 py-16 text-center border border-line">
+          <h2 className="text-xl font-medium">No restaurants match</h2>
           <p className="mt-2 text-ink-soft">Try a shorter search or remove a filter.</p>
           <Button className="mt-6" variant="outline" onClick={() => apply(emptyFilter)}>Clear filters</Button>
         </div>

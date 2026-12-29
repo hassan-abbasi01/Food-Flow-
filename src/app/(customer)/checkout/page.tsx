@@ -10,9 +10,9 @@ export const metadata: Metadata = { title: "Checkout" };
 export default async function CheckoutPage() {
   const user = await requirePageRole("/checkout", "CUSTOMER");
   return (
-    <div className="mx-auto max-w-5xl px-4 pt-8 sm:px-6">
-      <Link href="/cart" className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-ink-soft hover:text-ink"><ArrowLeft className="size-4" /> Back to cart</Link>
-      <h1 className="mt-2 mb-6 text-4xl font-extrabold tracking-tight">Checkout</h1>
+    <div className="mx-auto max-w-5xl px-4 pt-8 sm:px-8">
+      <Link href="/cart" className="inline-flex items-center gap-2 py-2 text-sm font-medium text-ink-soft hover:text-ink"><ArrowLeft className="size-4" /> Back to cart</Link>
+      <h1 className="mt-2 mb-6 text-3xl font-semibold sm:text-4xl">Checkout</h1>
       <CheckoutForm addresses={await listAddresses(user)} />
     </div>
   );

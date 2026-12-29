@@ -36,6 +36,7 @@ export type RestaurantSummary = {
   etaMinutes: [min: number, max: number];
   deliveryFee: number;
   area: string;
+  city: string;
   hours: string;
   isOpen: boolean;
 };

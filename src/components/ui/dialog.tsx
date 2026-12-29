@@ -29,13 +29,13 @@ export function Dialog({ open, onClose, title, children, sheet = false }: {
       onClose={onClose}
       onClick={(event) => event.target === event.currentTarget && onClose()}
       className={cn(
-        "max-h-[88dvh] w-full max-w-none overflow-y-auto bg-white text-ink open:animate-rise",
-        sheet ? "mt-auto rounded-t-3xl" : "m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl",
+        "max-h-[88dvh] overflow-y-auto bg-white text-ink shadow-modal open:animate-rise",
+        sheet ? "mt-auto w-full max-w-none rounded-t-md" : "m-auto w-[calc(100%-2rem)] max-w-md rounded-md",
       )}
     >
-      <div className="p-5 sm:p-6">
+      <div className="p-5 sm:p-8">
         <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="text-xl font-bold">{title}</h2>
+          <h2 className="text-xl font-medium">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="grid size-10 place-items-center rounded-full hover:bg-ink/5">
             <X className="size-5" />
           </button>

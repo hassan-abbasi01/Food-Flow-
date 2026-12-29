@@ -1,10 +1,30 @@
 # Module 7: Restaurant panel
 
-**Status:** Done (28 December 2026)
+**Status:** Done (updated 29 December 2026)
+
+## In simple words
+
+The restaurant's own screen. The owner accepts or rejects orders, cooks, and edits the menu.
 
 ## Goal
 
 Owners run their menu and kitchen.
+
+## Technology
+
+| Technology | Why it is used here |
+|---|---|
+| Server Components | Read the orders on the server |
+| Polling | The board asks for news every 8 seconds, so new orders appear without a refresh |
+| SVG | Draws the sales chart without an extra library |
+
+## How it works
+
+1. A new order appears under **New orders**
+2. **Accept** sends the customer an email. **Reject** asks for a reason
+3. **Start preparing**, then **Mark ready**
+4. Mark ready starts the search for a rider
+5. The owner can change the password in **Settings**
 
 ## Screens
 
@@ -27,6 +47,14 @@ Owners run their menu and kitchen.
 - The kitchen board refreshes every 8 seconds
 
 ## Security
+
+| Danger | Protection |
+|---|---|
+| Changing another restaurant's order or menu | The restaurant is found from the signed-in person, never from the request |
+| Seeing private customer data | The kitchen gets the name and food, but not the phone or address |
+| Losing old orders when an item is removed | Items are hidden, not deleted |
+
+Also:
 
 - Every function finds the restaurant from the signed-in person, never from the request
 

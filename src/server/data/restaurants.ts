@@ -10,7 +10,7 @@ const RIDE_MINUTES = [10, 20] as const;
 
 function toSummary(r: Prisma.RestaurantGetPayload<object>, platformFee: number): RestaurantSummary {
   return {
-    id: r.id, slug: r.slug, name: r.name, tagline: r.tagline, cuisines: r.cuisines, image: r.image, area: r.area,
+    id: r.id, slug: r.slug, name: r.name, tagline: r.tagline, cuisines: r.cuisines, image: r.image, area: r.area, city: r.city,
     rating: r.ratingCount ? Math.round((r.ratingSum / r.ratingCount) * 10) / 10 : null,
     reviewCount: r.ratingCount,
     etaMinutes: [r.prepMinutes + RIDE_MINUTES[0], r.prepMinutes + RIDE_MINUTES[1]],

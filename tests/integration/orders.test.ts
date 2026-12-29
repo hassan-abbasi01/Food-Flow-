@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/server/db";
-import { saveSettings } from "@/server/services/admin";
+import { getRestaurantActivity, listOrders, saveSettings, stopOrder } from "@/server/services/admin";
 import { getUnauthorisedOrder } from "./unauthorised";
 import { cancelMyOrder, placeOrder, reviewOrder } from "@/server/services/orders";
 import { advanceOrder, rejectOrder, saveMenuItem, updateMenuItem } from "@/server/services/restaurants";
@@ -52,6 +52,11 @@ describe("placing an order", () => {
     await expect(placeOrder(c.actor, { ...orderInput(s, c), restaurantId: otherShop.restaurant.id })).rejects.toThrow("no longer on the menu");
   });
 
+  it("refuses an address in the other city", async () => {
+    await db.restaurant.update({ where: { id: s.restaurant.id }, data: { city: "Rawalpindi" } });
+    await expect(placeOrder(c.actor, orderInput(s, c))).rejects.toThrow("delivers only in Rawalpindi");
+  });
+
   it("keeps old orders unchanged when prices and commission change later", async () => {
     const { id } = await placeOrder(c.actor, orderInput(s, c));
     await saveMenuItem(s.owner, { id: s.item.id, category: "Main", name: "New name", description: "new text", price: 9999, image: "/images/pizza.jpg", optionGroups: [] });
@@ -96,5 +101,34 @@ describe("permissions and status changes", () => {
   it("refuses a review before delivery", async () => {
     const { id } = await placeOrder(c.actor, orderInput(s, c));
     await expect(reviewOrder(c.actor, { orderId: id, foodRating: 5, riderRating: 5 })).rejects.toThrow("after it is delivered");
+  });
+});
+
+describe("what the admin sees about each restaurant", () => {
+  it("counts received, answered and delivered orders, by day", async () => {
+    const admin = await person("ADMIN");
+    const place = async () => (await placeOrder(c.actor, orderInput(s, c))).id;
+    const [, rejected, cancelled, cooking, stopped, delivered, old] = [await place(), await place(), await place(), await place(), await place(), await place(), await place()];
+    await rejectOrder(s.owner, rejected, "Too busy tonight");
+    await cancelMyOrder(c.actor, cancelled);
+    for (const id of [cooking, stopped, delivered, old]) await advanceOrder(s.owner, id, "PENDING");
+    await stopOrder(admin, stopped, "Kitchen problem");
+    await db.order.update({ where: { id: delivered }, data: { status: "DELIVERED" } });
+    await db.order.update({ where: { id: old }, data: { status: "DELIVERED", createdAt: new Date(Date.now() - 3 * 24 * 60 * 60_000) } });
+
+    const [today] = await getRestaurantActivity(admin, "today");
+    expect(today).toMatchObject({ received: 6, waiting: 1, accepted: 3, rejected: 1, cancelled: 1, kitchen: 1, delivered: 1, sales: 2800 });
+    expect(today.received).toBe(today.waiting + today.accepted + today.rejected + today.cancelled);
+    expect((await getRestaurantActivity(admin, "week"))[0]).toMatchObject({ received: 7, delivered: 2, sales: 5600 });
+    expect((await getRestaurantActivity(admin, "all"))[0].received).toBe(7);
+  });
+
+  it("shows a quiet restaurant as zero, filters its orders and refuses other roles", async () => {
+    const [admin, quiet] = [await person("ADMIN"), await shop()];
+    await placeOrder(c.actor, orderInput(s, c));
+    expect((await getRestaurantActivity(admin, "today")).find((r) => r.id === quiet.restaurant.id)).toMatchObject({ received: 0, sales: 0 });
+    expect(await listOrders(admin, "all", s.restaurant.id)).toHaveLength(1);
+    expect(await listOrders(admin, "all", quiet.restaurant.id)).toHaveLength(0);
+    await expect(getRestaurantActivity(s.owner, "today")).rejects.toThrow("permission");
   });
 });

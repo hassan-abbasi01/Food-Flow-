@@ -16,7 +16,7 @@ export async function person(role: Role): Promise<Actor> {
   return db.user.create({ data: { name: `${role} ${n}`, email: `u${n}-${Date.now()}@test.local`, role }, select: { id: true, role: true } });
 }
 
-export async function rider(position?: [number, number], data: { online?: boolean } = {}) {
+export async function rider(position?: [number, number], data: { online?: boolean; city?: string } = {}) {
   const actor = await person("RIDER");
   const profile = await db.riderProfile.create({
     data: {
